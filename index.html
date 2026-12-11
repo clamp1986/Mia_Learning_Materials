@@ -105,6 +105,12 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand > div:last-child {
+      min-width: 0;
+      flex: 1;
     }
 
     .brand-icon {
@@ -139,8 +145,29 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
+    }
+
+    @media (max-width: 560px) {
+      .topbar {
+        flex-wrap: wrap;
+        padding: 10px 12px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .icon-btn {
+        padding: 6px 10px;
+        min-height: 36px;
+        font-size: 0.82rem;
+      }
+      .card {
+        padding: 14px;
+      }
+      .clock-wrap {
+        max-width: 240px;
+      }
     }
 
     .icon-btn {
@@ -1003,6 +1030,7 @@
       </div>
       <div class="topbar-actions">
         <button id="btn-home" class="icon-btn hidden" type="button" aria-label="回到首頁">🏠 首頁</button>
+        <button id="btn-bgm" class="icon-btn" type="button" aria-pressed="true" aria-label="切換背景音樂">🎵 配樂開</button>
         <button id="btn-sound" class="icon-btn" type="button" aria-pressed="true" aria-label="切換音效">🔊 音效開</button>
         <button id="btn-guide" class="icon-btn" type="button" aria-label="開啟玩法與教學說明">📖 玩法</button>
       </div>
@@ -1277,57 +1305,173 @@
       ];
 
       /* ========================
-         Audio Engine (Web Audio API)
+         Audio Engine (iOS-safe Web Audio API + 8-bit Adventure BGM)
          ======================== */
       let audioCtx = null;
+      let audioUnlocked = false;
       let soundEnabled = true;
+      let bgmEnabled = true;
+      let bgmTimer = null;
+      let bgmStep = 0;
+      let bgmMode = "normal"; // "normal" | "tense"
 
-      function ensureAudio() {
-        if (!soundEnabled) return null;
+      // Upbeat cute adventure melody (frequencies in Hz, 0 = rest)
+      const MELODY_NORMAL = [
+        523.25, 0, 659.25, 783.99, 880.00, 783.99, 659.25, 523.25,
+        587.33, 659.25, 698.46, 0, 659.25, 587.33, 523.25, 0,
+        523.25, 659.25, 783.99, 1046.50, 987.77, 880.00, 783.99, 659.25,
+        698.46, 659.25, 587.33, 523.25, 587.33, 0, 523.25, 0
+      ];
+      const BASS_NORMAL = [
+        261.63, 261.63, 329.63, 329.63, 349.23, 349.23, 261.63, 261.63,
+        293.66, 293.66, 392.00, 392.00, 261.63, 392.00, 261.63, 196.00
+      ];
+
+      // Exciting fast-paced game/battle rhythm for Trap & Story Challenge stages
+      const MELODY_TENSE = [
+        659.25, 659.25, 0, 659.25, 0, 523.25, 659.25, 0,
+        783.99, 0, 0, 0, 392.00, 0, 0, 0,
+        523.25, 0, 392.00, 0, 329.63, 0, 440.00, 493.88,
+        466.16, 440.00, 392.00, 659.25, 783.99, 880.00, 698.46, 783.99
+      ];
+      const BASS_TENSE = [
+        164.81, 246.94, 164.81, 246.94, 196.00, 293.66, 196.00, 293.66,
+        174.61, 261.63, 174.61, 261.63, 196.00, 293.66, 246.94, 196.00
+      ];
+
+      function getOrCreateAudioCtx() {
         if (!audioCtx) {
           const Ctx = window.AudioContext || window.webkitAudioContext;
           if (Ctx) audioCtx = new Ctx();
         }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
         return audioCtx;
       }
 
+      function unlockAudio() {
+        const ctx = getOrCreateAudioCtx();
+        if (!ctx) return null;
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        if (!audioUnlocked) {
+          try {
+            const buf = ctx.createBuffer(1, 1, 22050);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctx.destination);
+            src.start(0);
+            audioUnlocked = true;
+          } catch (_) {}
+        }
+        return ctx;
+      }
+
+      // Unlock on very first touch/click anywhere (critical for iPhone/iPad Safari & Chrome)
+      ["pointerdown", "touchstart", "click"].forEach((evName) => {
+        document.addEventListener(evName, () => {
+          unlockAudio();
+          if (bgmEnabled && state && state.view === "game" && !bgmTimer) {
+            startBgm(bgmMode);
+          }
+        }, { passive: true });
+      });
+
+      function ensureAudio() {
+        if (!soundEnabled && !bgmEnabled) return null;
+        return unlockAudio();
+      }
+
       function playTone(freq, duration, type = "sine", startOffset = 0, volume = 0.14) {
-        const ctx = ensureAudio();
+        if (!soundEnabled) return;
+        const ctx = unlockAudio();
         if (!ctx) return;
-        const now = ctx.currentTime + startOffset;
+        const playNow = () => {
+          const now = ctx.currentTime + startOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        };
+        if (ctx.state === "suspended") {
+          ctx.resume().then(playNow).catch(() => {});
+        } else {
+          playNow();
+        }
+      }
+
+      function playBgmNote(freq, duration, type, volume) {
+        if (!bgmEnabled || !freq) return;
+        const ctx = getOrCreateAudioCtx();
+        if (!ctx || ctx.state !== "running") return;
+        const now = ctx.currentTime;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(volume, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + duration);
+        osc.stop(now + duration + 0.01);
+      }
+
+      function startBgm(mode = "normal") {
+        stopBgm();
+        bgmMode = mode;
+        if (!bgmEnabled) return;
+        unlockAudio();
+        const stepMs = mode === "tense" ? 165 : 210;
+        bgmStep = 0;
+        bgmTimer = setInterval(() => {
+          if (!bgmEnabled || state.view !== "game") return;
+          const melody = bgmMode === "tense" ? MELODY_TENSE : MELODY_NORMAL;
+          const bass = bgmMode === "tense" ? BASS_TENSE : BASS_NORMAL;
+          const mFreq = melody[bgmStep % melody.length];
+          const bFreq = bass[Math.floor(bgmStep / 2) % bass.length];
+          if (mFreq) playBgmNote(mFreq, stepMs / 1000 * 0.85, "square", 0.032);
+          if (bgmStep % 2 === 0 && bFreq) playBgmNote(bFreq, stepMs / 1000 * 1.4, "triangle", 0.045);
+          bgmStep += 1;
+        }, stepMs);
+      }
+
+      function stopBgm() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function playClickSound() {
+        playTone(720, 0.045, "triangle", 0, 0.1);
       }
 
       function playSuccessSound() {
-        playTone(523.25, 0.12, "triangle", 0, 0.16);
-        playTone(659.25, 0.12, "triangle", 0.09, 0.16);
-        playTone(783.99, 0.22, "triangle", 0.18, 0.18);
+        playTone(523.25, 0.12, "triangle", 0, 0.18);
+        playTone(659.25, 0.12, "triangle", 0.09, 0.18);
+        playTone(783.99, 0.22, "triangle", 0.18, 0.2);
       }
 
       function playWrongSound() {
-        playTone(260, 0.15, "sawtooth", 0, 0.08);
-        playTone(210, 0.22, "sawtooth", 0.12, 0.08);
+        playTone(260, 0.15, "sawtooth", 0, 0.09);
+        playTone(210, 0.22, "sawtooth", 0.12, 0.09);
       }
 
       function playTickSound() {
-        playTone(880, 0.03, "sine", 0, 0.05);
+        playTone(880, 0.035, "sine", 0, 0.08);
       }
 
       function playFanfare() {
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-          playTone(f, 0.22, "triangle", i * 0.11, 0.16);
+          playTone(f, 0.22, "triangle", i * 0.11, 0.18);
         });
       }
 
@@ -2164,6 +2308,7 @@
       const viewResult = document.getElementById("view-result");
 
       const btnHome = document.getElementById("btn-home");
+      const btnBgm = document.getElementById("btn-bgm");
       const btnSound = document.getElementById("btn-sound");
       const btnGuide = document.getElementById("btn-guide");
       const guideDialog = document.getElementById("guide-dialog");
@@ -2254,6 +2399,7 @@
         viewSandbox.classList.toggle("hidden", name !== "sandbox");
         viewResult.classList.toggle("hidden", name !== "result");
         btnHome.classList.toggle("hidden", name === "home");
+        if (name !== "game") stopBgm();
         if (name === "home") renderHomeStages();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -2320,6 +2466,9 @@
 
         showView("game");
         renderQuestion();
+        const firstQ = state.questions[0];
+        const useTense = firstQ && (firstQ.stageId === 4 || firstQ.stageId === 6);
+        startBgm(useTense ? "tense" : "normal");
       }
 
       function setXray(flag) {
@@ -2336,6 +2485,10 @@
       function renderQuestion() {
         const q = state.questions[state.index];
         const stageObj = STAGES.find(s => s.id === q.stageId);
+        const wantMode = (q.stageId === 4 || q.stageId === 6) ? "tense" : "normal";
+        if (bgmEnabled && state.view === "game" && bgmMode !== wantMode) {
+          startBgm(wantMode);
+        }
         state.currentHadWrong = false;
         state.solvedCurrent = false;
 
@@ -2645,21 +2798,42 @@
       /* ========================
          Event Listeners
          ======================== */
-      document.getElementById("btn-start-full").addEventListener("click", () => startGame(null));
-      document.getElementById("btn-start-story").addEventListener("click", () => startGame(6));
+      document.getElementById("btn-start-full").addEventListener("click", () => {
+        playClickSound();
+        startGame(null);
+      });
+      document.getElementById("btn-start-story").addEventListener("click", () => {
+        playClickSound();
+        startGame(6);
+      });
       document.getElementById("btn-open-sandbox").addEventListener("click", () => {
-        ensureAudio();
+        playClickSound();
         showView("sandbox");
         updateSandboxReadout();
       });
 
-      btnHome.addEventListener("click", () => showView("home"));
+      btnHome.addEventListener("click", () => {
+        playClickSound();
+        showView("home");
+      });
+
+      btnBgm.addEventListener("click", () => {
+        bgmEnabled = !bgmEnabled;
+        btnBgm.setAttribute("aria-pressed", String(bgmEnabled));
+        btnBgm.textContent = bgmEnabled ? "🎵 配樂開" : "🎵 配樂關";
+        if (bgmEnabled) {
+          playClickSound();
+          if (state.view === "game") startBgm(bgmMode);
+        } else {
+          stopBgm();
+        }
+      });
 
       btnSound.addEventListener("click", () => {
         soundEnabled = !soundEnabled;
         btnSound.setAttribute("aria-pressed", String(soundEnabled));
         btnSound.textContent = soundEnabled ? "🔊 音效開" : "🔇 靜音";
-        if (soundEnabled) playTickSound();
+        if (soundEnabled) playClickSound();
       });
 
       btnGuide.addEventListener("click", () => {
