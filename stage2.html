@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第二階段：寶可夢神獸時空傳說｜國小二年級進階時鐘挑戰</title>
+  <style>
+    :root {
+      --bg: #F0F9FF;
+      --surface: #FFFFFF;
+      --border: #BAE6FD;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --hour-color: #E11D48;
+      --min-color: #0284C7;
+      --gold: #F59E0B;
+      --gold-dark: #B45309;
+      --indigo: #4F46E5;
+      --indigo-dark: #3730A3;
+      --green: #10B981;
+      --green-dark: #047857;
+      --green-soft: #ECFDF5;
+      --red-soft: #FFF1F2;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #EFF6FF 0%, #F5F3FF 100%);
+      color: var(--text);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, a.icon-btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      text-decoration: none;
+      transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--indigo);
+      outline-offset: 2px;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand > div:last-child { min-width: 0; flex: 1; }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4F46E5, #0EA5E9);
+      color: #FFF;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      min-height: 38px;
+      border-radius: var(--radius-sm);
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-strong);
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .icon-btn:hover {
+      background: #EEF2FF;
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 55%, #0369A1 100%);
+      color: #FFFFFF;
+      border-color: #6366F1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .hero h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.3rem, 3vw, 1.8rem);
+      font-weight: 900;
+      color: #FDE047;
+    }
+
+    .hero p {
+      margin: 0 0 14px;
+      color: #E0F2FE;
+      font-size: 0.95rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 20px;
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #FBBF24, #D97706);
+      color: #1E1B4B;
+      font-weight: 900;
+      font-size: 0.98rem;
+      box-shadow: 0 4px 0 #92400E;
+    }
+
+    .btn-indigo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 18px;
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #6366F1, #4338CA);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.96rem;
+      box-shadow: 0 4px 0 #312E81;
+    }
+
+    .btn-sky {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 18px;
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #38BDF8, #0284C7);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.96rem;
+      box-shadow: 0 4px 0 #0369A1;
+    }
+
+    .btn-success {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 20px;
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #10B981, #059669);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.98rem;
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 16px;
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      color: var(--text);
+      border: 2px solid var(--border-strong);
+      font-weight: 800;
+      font-size: 0.94rem;
+    }
+
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    /* Pokedex Dex Bar */
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .dex-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 2px dashed #CBD5E1;
+      background: #F8FAFC;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .dex-slot.caught {
+      border-style: solid;
+      border-color: #F59E0B;
+      background: #FFFBEB;
+      color: #92400E;
+    }
+
+    .dex-emoji { font-size: 1.5rem; filter: grayscale(1) opacity(0.45); }
+    .dex-slot.caught .dex-emoji { filter: none; }
+
+    /* Chapter Grid */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .section-head h3 { margin: 0; font-size: 1.08rem; font-weight: 900; }
+
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 12px;
+    }
+
+    .chapter-card {
+      text-align: left;
+      background: #FFFFFF;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chapter-card:hover {
+      border-color: var(--indigo);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .chapter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ch-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #EEF2FF;
+      color: #3730A3;
+    }
+
+    .ch-tag.done {
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .ch-title { font-size: 0.98rem; font-weight: 900; margin: 0; }
+    .ch-desc { font-size: 0.83rem; color: var(--text-muted); margin: 0; }
+
+    /* HUD & Bonus Timer */
+    .hud {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+    }
+
+    .hud-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .hud-chip.ch { background: #EEF2FF; border-color: #A5B4FC; color: #312E81; }
+    .hud-chip.combo { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
+
+    .bars-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4F46E5, #10B981);
+      transition: width 0.3s ease;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #F59E0B, #EC4899);
+      transition: width 0.25s linear;
+    }
+    .timer-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    /* Game Grid */
+    .game-grid {
+      display: grid;
+      grid-template-columns: minmax(250px, 320px) 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .game-grid.wide-story { grid-template-columns: 1fr; }
+
+    @media (max-width: 760px) {
+      .game-grid { grid-template-columns: 1fr; }
+      .hero { grid-template-columns: 1fr; text-align: center; }
+      .hero-actions { justify-content: center; }
+    }
+
+    .clock-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .clock-wrap {
+      width: 100%;
+      max-width: 290px;
+      aspect-ratio: 1 / 1;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .clock-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.1));
+    }
+
+    .clock-hand-hit { cursor: grab; }
+    .clock-hand-hit:active { cursor: grabbing; }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      min-height: 38px;
+      border-radius: 999px;
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .toggle-pill[aria-pressed="true"] {
+      background: #E0F2FE;
+      border-color: var(--min-color);
+      color: #0369A1;
+    }
+
+    /* Question Panel */
+    .question-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .story-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #EEF2FF, #E0F2FE);
+      border: 1.5px solid #A5B4FC;
+    }
+
+    .story-avatar {
+      font-size: 1.9rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .story-meta-title {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #312E81;
+      margin: 0;
+    }
+
+    .story-meta-sub {
+      font-size: 0.8rem;
+      color: #4338CA;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .q-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: #E0F2FE;
+      color: #0369A1;
+    }
+    .q-type-badge.trap { background: #FFE4E6; color: #BE123C; }
+    .q-type-badge.set { background: #FEF3C7; color: #B45309; }
+    .q-type-badge.story { background: #EDE9FE; color: #5B21B6; }
+
+    .q-prompt {
+      font-size: clamp(1.08rem, 2.4vw, 1.32rem);
+      font-weight: 900;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .target-digital {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      background: #0F172A;
+      color: #38BDF8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.8rem;
+      font-weight: 900;
+      align-self: flex-start;
+    }
+
+    .target-digital .zh-time {
+      font-family: inherit;
+      font-size: 1.05rem;
+      color: #FDE047;
+      border-left: 2px solid #334155;
+      padding-left: 12px;
+    }
+
+    /* Multi-Clock Story Strip */
+    .story-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      background: #F8FAFC;
+      border: 2px dashed #93C5FD;
+      border-radius: var(--radius-md);
+    }
+
+    .story-clock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: #FFFFFF;
+      border: 1.5px solid #E2E8F0;
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      min-width: 108px;
+    }
+
+    .story-clock-item svg { width: 92px; height: 92px; display: block; }
+    .story-clock-label { font-size: 0.82rem; font-weight: 800; text-align: center; }
+    .story-arrow { font-size: 1.3rem; font-weight: 900; color: var(--indigo); }
+
+    /* Options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 440px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .option-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 12px 10px;
+      min-height: 68px;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      border: 2.5px solid #CBD5E1;
+      box-shadow: 0 3px 0 #CBD5E1;
+      text-align: center;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--indigo);
+      background: #EEF2FF;
+      transform: translateY(-1px);
+    }
+
+    .opt-main { font-size: 1.12rem; font-weight: 900; }
+    .opt-sub { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
+
+    .option-btn.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      box-shadow: 0 3px 0 var(--green-dark);
+      color: #065F46;
+    }
+
+    .option-btn.wrong {
+      background: var(--red-soft);
+      border-color: var(--hour-color);
+      box-shadow: 0 3px 0 #BE123C;
+      color: #9F1239;
+    }
+
+    /* Clickable SVG Clock Options */
+    .clock-choices-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .clock-choices-grid { grid-template-columns: 1fr; }
+    }
+
+    .clock-choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 8px;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      border: 2.5px solid #CBD5E1;
+      box-shadow: 0 3px 0 #CBD5E1;
+    }
+
+    .clock-choice-btn:hover:not(:disabled) {
+      border-color: var(--indigo);
+      background: #EEF2FF;
+    }
+
+    .clock-choice-btn svg { width: 118px; height: 118px; display: block; }
+    .clock-choice-cap { font-size: 0.88rem; font-weight: 900; color: var(--text-muted); }
+    .clock-choice-btn.correct { background: var(--green-soft); border-color: var(--green); box-shadow: 0 3px 0 var(--green-dark); }
+    .clock-choice-btn.correct .clock-choice-cap { color: #065F46; }
+    .clock-choice-btn.wrong { background: var(--red-soft); border-color: var(--hour-color); box-shadow: 0 3px 0 #BE123C; }
+    .clock-choice-btn.wrong .clock-choice-cap { color: #9F1239; }
+
+    /* Dial Controls */
+    .dial-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #F8FAFC;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .dial-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dial-label { font-size: 0.83rem; font-weight: 800; min-width: 68px; }
+
+    .dial-btn {
+      padding: 7px 11px;
+      min-height: 38px;
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .dial-btn.hour-accent { border-color: rgba(225, 29, 72, 0.35); color: var(--hour-color); }
+    .dial-btn.min-accent { border-color: rgba(2, 132, 199, 0.35); color: var(--min-color); }
+
+    /* Feedback */
+    .feedback-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      font-size: 0.93rem;
+      font-weight: 700;
+    }
+    .feedback-box.ok { background: var(--green-soft); border-color: var(--green); color: #065F46; }
+    .feedback-box.err { background: var(--red-soft); border-color: #FDA4AF; color: #9F1239; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    /* Result Summary */
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .stat-box {
+      background: #F8FAFC;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.7rem; font-weight: 900; color: var(--indigo); }
+    .stat-label { font-size: 0.82rem; color: var(--text-muted); font-weight: 700; }
+
+    .mistake-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+    .mistake-item {
+      background: #FFF1F2;
+      border: 1.5px solid #FECDD3;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.93); }
+      60% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    .pop-anim { animation: pop 0.24s ease; }
+
+    @media (max-width: 560px) {
+      .topbar { flex-wrap: wrap; padding: 9px 11px; }
+      .brand-sub { display: none; }
+      .icon-btn { padding: 6px 9px; min-height: 35px; font-size: 0.8rem; }
+      .card { padding: 14px; }
+      .clock-wrap { max-width: 235px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⚡</div>
+        <div>
+          <h1 class="brand-title">神獸時空傳說（第二階段）</h1>
+          <p class="brand-sub">進階 20 題操作特訓 ＋ 30 題神獸連貫故事解題</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a id="btn-portal" href="index.html" class="icon-btn" aria-label="回到總首頁">🧭 總首頁</a>
+        <button id="btn-s2-home" class="icon-btn hidden" type="button" aria-label="回到第二階段選單">📋 關卡</button>
+        <button id="btn-bgm" class="icon-btn" type="button" aria-pressed="true">🎵 配樂開</button>
+        <button id="btn-sound" class="icon-btn" type="button" aria-pressed="true">🔊 音效開</button>
+      </div>
+    </header>
+
+    <!-- View: Stage 2 Menu -->
+    <main id="view-home">
+      <section class="card hero">
+        <div>
+          <h2>傳說神獸時空大冒險（共 50 題）</h2>
+          <p>結合限時加分條、精準撥鐘、時空抓錯與 7 大神獸連貫故事！每過一關就能收服一隻傳說寶可夢進圖鑑。</p>
+          <div class="hero-actions">
+            <button id="btn-run-all" class="btn-gold" type="button">🏆 挑戰完整 50 題大冒險</button>
+            <button id="btn-run-partA" class="btn-sky" type="button">⚙️ 前半段：20 題進階讀時與撥鐘</button>
+            <button id="btn-run-partB" class="btn-indigo" type="button">📖 後半段：30 題神獸連貫故事</button>
+          </div>
+        </div>
+        <div style="font-size: 4.2rem; line-height: 1; text-align: center;" aria-hidden="true">🐉⚡</div>
+      </section>
+
+      <!-- Legendary Pokedex -->
+      <section class="card" style="margin-top: 14px;">
+        <div class="section-head">
+          <h3>✨ 我的神獸時空圖鑑（過關即可收服！）</h3>
+          <span id="dex-summary" style="font-size: 0.84rem; font-weight: 800; color: var(--indigo);">已收服 0 / 9</span>
+        </div>
+        <div id="dex-grid" class="dex-grid"></div>
+      </section>
+
+      <!-- Part A Chapters (20 Qs) -->
+      <section class="card" style="margin-top: 14px;">
+        <div class="section-head">
+          <h3>⚙️ 前半段：幾點幾分進階操作特訓（共 20 題）</h3>
+        </div>
+        <div id="grid-partA" class="chapter-grid"></div>
+      </section>
+
+      <!-- Part B Chapters (30 Qs) -->
+      <section class="card" style="margin-top: 14px;">
+        <div class="section-head">
+          <h3>📖 後半段：寶可夢神獸連貫故事閱讀解題（7 大章節共 30 題）</h3>
+        </div>
+        <div id="grid-partB" class="chapter-grid"></div>
+      </section>
+    </main>
+
+    <!-- View: Game -->
+    <section id="view-game" class="hidden" aria-live="polite">
+      <div class="hud">
+        <div class="hud-row">
+          <div class="hud-group">
+            <span id="hud-chapter" class="hud-chip ch">章節</span>
+            <span id="hud-progress" class="hud-chip">第 1 / 50 題</span>
+          </div>
+          <div class="hud-group">
+            <span id="hud-score" class="hud-chip">⭐ 0 分</span>
+            <span id="hud-combo" class="hud-chip combo">🔥 連擊 0</span>
+          </div>
+        </div>
+        <div class="bars-wrap">
+          <div class="bar-track"><div id="hud-progress-fill" class="bar-fill"></div></div>
+          <div class="timer-label">
+            <span>⚡ 極速加分能量（時間內答對額外 +5 分，超時不扣分）</span>
+            <span id="hud-timer-text">30s</span>
+          </div>
+          <div class="bar-track" style="height: 7px;"><div id="hud-timer-fill" class="timer-fill"></div></div>
+        </div>
+      </div>
+
+      <div id="game-card" class="card game-grid" style="margin-top: 12px;">
+        <!-- Main Clock Panel -->
+        <div id="main-clock-panel" class="clock-panel">
+          <div class="clock-wrap">
+            <svg id="game-clock-svg" class="clock-svg" viewBox="0 0 300 300" role="img" aria-label="互動時鐘"></svg>
+          </div>
+          <button id="btn-xray" class="toggle-pill" type="button" aria-pressed="false">🔍 透視輔助鏡：關</button>
+          <p id="clock-drag-hint" class="hidden" style="margin: 0; font-size: 0.84rem; color: var(--min-color); font-weight: 800; text-align: center;">
+            👆 拖曳藍色長針或紅色短針，撥好後按「發射精靈球」！
+          </p>
+        </div>
+
+        <!-- Question Panel -->
+        <div class="question-panel">
+          <div id="story-banner" class="story-banner hidden">
+            <div id="story-avatar" class="story-avatar">🐉</div>
+            <div>
+              <p id="story-title" class="story-meta-title"></p>
+              <p id="story-sub" class="story-meta-sub"></p>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+            <span id="q-type-badge" class="q-type-badge">題型</span>
+            <button id="btn-xray-inline" class="toggle-pill hidden" type="button" aria-pressed="false">🔍 透視輔助鏡：關</button>
+          </div>
+
+          <div id="q-story-strip" class="story-strip hidden"></div>
+          <h2 id="q-prompt" class="q-prompt"></h2>
+
+          <div id="q-target-box" class="target-digital hidden">
+            <span id="q-target-dig">07:55</span>
+            <span id="q-target-zh" class="zh-time">7 時 55 分</span>
+          </div>
+
+          <div id="q-options" class="options-grid"></div>
+          <div id="q-clock-choices" class="clock-choices-grid hidden"></div>
+
+          <div id="q-dial-panel" class="dial-controls hidden">
+            <div class="dial-row">
+              <span class="dial-label" style="color: var(--hour-color);">🔴 調時針</span>
+              <button class="dial-btn hour-accent" type="button" data-delta="-60">-1 小時</button>
+              <button class="dial-btn hour-accent" type="button" data-delta="60">+1 小時</button>
+            </div>
+            <div class="dial-row">
+              <span class="dial-label" style="color: var(--min-color);">🔵 調分針</span>
+              <button class="dial-btn min-accent" type="button" data-delta="-5">-5 分</button>
+              <button class="dial-btn min-accent" type="button" data-delta="-1">-1 分</button>
+              <button class="dial-btn min-accent" type="button" data-delta="1">+1 分</button>
+              <button class="dial-btn min-accent" type="button" data-delta="5">+5 分</button>
+            </div>
+            <div class="action-row" style="margin-top: 4px;">
+              <button id="btn-submit-dial" class="btn-gold" type="button">🔴 撥好了，發射精靈球檢查！</button>
+            </div>
+          </div>
+
+          <div id="feedback-box" class="feedback-box hidden"></div>
+
+          <div class="action-row">
+            <button id="btn-next" class="btn-success hidden" type="button">下一題 ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Result -->
+    <section id="view-result" class="hidden">
+      <div class="card">
+        <div style="text-align: center;">
+          <div id="res-trophy" style="font-size: 3.4rem; line-height: 1.1;">🏆</div>
+          <h2 id="res-title" style="margin: 8px 0 4px; font-size: 1.55rem; font-weight: 900;"></h2>
+          <p id="res-subtitle" style="margin: 0; color: var(--text-muted); font-weight: 700;"></p>
+          <p id="res-catch-msg" style="margin: 10px 0 0; font-size: 1rem; font-weight: 900; color: #B45309;"></p>
+        </div>
+
+        <div class="summary-stats">
+          <div class="stat-box"><div id="res-score" class="stat-val">0</div><div class="stat-label">總得分</div></div>
+          <div class="stat-box"><div id="res-accuracy" class="stat-val">0%</div><div class="stat-label">一次答對率</div></div>
+          <div class="stat-box"><div id="res-combo" class="stat-val">0</div><div class="stat-label">最高連擊</div></div>
+          <div class="stat-box"><div id="res-total" class="stat-val">0</div><div class="stat-label">完成題數</div></div>
+        </div>
+
+        <div id="res-mistakes-wrap" class="hidden">
+          <h3 style="margin: 14px 0 6px; font-size: 1rem;">📝 錯題特訓本</h3>
+          <div id="res-mistakes-list" class="mistake-list"></div>
+        </div>
+
+        <div class="action-row" style="justify-content: center; margin-top: 16px;">
+          <button id="btn-retry-mistakes" class="btn-gold hidden" type="button">🔁 只重練錯題</button>
+          <button id="btn-play-again" class="btn-success" type="button">✨ 再挑戰一次</button>
+          <button id="btn-result-home" class="btn-outline" type="button">📋 回關卡選單</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ========================
+         Portal Return Support (Works both standalone & inside Canvas Hub iframe)
+         ======================== */
+      const btnPortal = document.getElementById("btn-portal");
+      btnPortal.addEventListener("click", (e) => {
+        if (window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage({ type: "RETURN_HUB" }, "*");
+        }
+      });
+
+      /* ========================
+         Chapter & Legendary Pokedex Metadata (Total = 50 Questions)
+         ======================== */
+      const CHAPTERS = [
+        // Part A: 20 Questions (High-interactivity Time Reading & Dialing)
+        { id: "A1", part: "A", count: 10, pokemon: "雪拉比", emoji: "🧚", title: "特訓 A1｜進階讀時與時空抓錯", desc: "10 題：精準分鐘、45–59 分陷阱與抓錯判斷" },
+        { id: "A2", part: "A", count: 10, pokemon: "基拉祈", emoji: "🌠", title: "特訓 A2｜極速撥鐘與鐘面配對", desc: "10 題：動手撥出「差幾分」與高相似度三選一" },
+        // Part B: 30 Questions (7 Connected Legendary Pokemon Story Chapters)
+        { id: "B1", part: "B", count: 4, pokemon: "帝牙盧卡", emoji: "💎", title: "第 1 章｜帝牙盧卡的時空塔修復", desc: "4 題連貫：行程表、幾點多打 ✓ 與撥鐘修復" },
+        { id: "B2", part: "B", count: 4, pokemon: "裂空座", emoji: "🐉", title: "第 2 章｜裂空座的臭氧層巡邏", desc: "4 題連貫：巡邏時間、分針幾小格與提前 1 小時" },
+        { id: "B3", part: "B", count: 5, pokemon: "超夢", emoji: "🔮", title: "第 3 章｜超夢的神秘島特訓", desc: "5 題連貫：特訓行程、加 45 分與雙階段計算" },
+        { id: "B4", part: "B", count: 4, pokemon: "洛奇亞＆鳳王", emoji: "🌈", title: "第 4 章｜洛奇亞與鳳王的彩虹之約", desc: "4 題連貫：跨中午 12 時、彩虹飛行與夕陽撥鐘" },
+        { id: "B5", part: "B", count: 4, pokemon: "固拉多＆蓋歐卡", emoji: "🌋", title: "第 5 章｜固拉多與蓋歐卡冰火競賽", desc: "4 題連貫：4 小時賽跑、算分針大格與倒推 2 小時" },
+        { id: "B6", part: "B", count: 4, pokemon: "蒼響＆藏瑪然特", emoji: "🛡️", title: "第 6 章｜蒼響與藏瑪然特守護戰", desc: "4 題連貫：森林巡邏行程、加 25 分與提前 15 分撥鐘" },
+        { id: "B7", part: "B", count: 5, pokemon: "阿爾宙斯", emoji: "👑", title: "第 7 章｜阿爾宙斯的創世終極考驗", desc: "5 題連貫：神獸大會、48 小格計算與 5:58 終極撥鐘" }
+      ];
+
+      /* ========================
+         iOS-Safe Audio Engine + Exciting 8-Bit Battle BGM
+         ======================== */
+      let audioCtx = null;
+      let audioUnlocked = false;
+      let soundEnabled = true;
+      let bgmEnabled = true;
+      let bgmTimer = null;
+      let bgmStep = 0;
+
+      const MELODY_BATTLE = [
+        659.25, 0, 783.99, 880.00, 987.77, 880.00, 783.99, 659.25,
+        587.33, 659.25, 783.99, 0, 880.00, 783.99, 659.25, 587.33,
+        523.25, 659.25, 783.99, 1046.50, 987.77, 880.00, 783.99, 880.00,
+        987.77, 0, 880.00, 783.99, 659.25, 783.99, 659.25, 0
+      ];
+      const BASS_BATTLE = [
+        164.81, 246.94, 196.00, 293.66, 174.61, 261.63, 196.00, 246.94,
+        130.81, 196.00, 146.83, 220.00, 164.81, 246.94, 196.00, 164.81
+      ];
+
+      function getCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        return audioCtx;
+      }
+
+      function unlockAudio() {
+        const ctx = getCtx();
+        if (!ctx) return null;
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        if (!audioUnlocked) {
+          try {
+            const b = ctx.createBuffer(1, 1, 22050);
+            const s = ctx.createBufferSource();
+            s.buffer = b;
+            s.connect(ctx.destination);
+            s.start(0);
+            audioUnlocked = true;
+          } catch (_) {}
+        }
+        return ctx;
+      }
+
+      ["pointerdown", "touchstart", "click"].forEach((ev) => {
+        document.addEventListener(ev, () => {
+          unlockAudio();
+          if (bgmEnabled && state.view === "game" && !bgmTimer) startBgm();
+        }, { passive: true });
+      });
+
+      function playTone(freq, duration, type = "triangle", offset = 0, vol = 0.16) {
+        if (!soundEnabled) return;
+        const ctx = unlockAudio();
+        if (!ctx) return;
+        const run = () => {
+          const now = ctx.currentTime + offset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        };
+        if (ctx.state === "suspended") ctx.resume().then(run).catch(() => {});
+        else run();
+      }
+
+      function startBgm() {
+        stopBgm();
+        if (!bgmEnabled) return;
+        unlockAudio();
+        bgmStep = 0;
+        bgmTimer = setInterval(() => {
+          if (!bgmEnabled || state.view !== "game") return;
+          const ctx = getCtx();
+          if (!ctx || ctx.state !== "running") return;
+          const mf = MELODY_BATTLE[bgmStep % MELODY_BATTLE.length];
+          const bf = BASS_BATTLE[Math.floor(bgmStep / 2) % BASS_BATTLE.length];
+          const now = ctx.currentTime;
+          if (mf) {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = "square"; o.frequency.setValueAtTime(mf, now);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.028, now + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(now); o.stop(now + 0.15);
+          }
+          if (bgmStep % 2 === 0 && bf) {
+            const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+            o2.type = "triangle"; o2.frequency.setValueAtTime(bf, now);
+            g2.gain.setValueAtTime(0.001, now);
+            g2.gain.linearRampToValueAtTime(0.04, now + 0.01);
+            g2.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            o2.connect(g2); g2.connect(ctx.destination);
+            o2.start(now); o2.stop(now + 0.25);
+          }
+          bgmStep += 1;
+        }, 168);
+      }
+
+      function stopBgm() {
+        if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      }
+
+      const playClick = () => playTone(740, 0.045, "triangle", 0, 0.1);
+      const playTick = () => playTone(900, 0.03, "sine", 0, 0.07);
+      const playSuccess = () => {
+        playTone(587.33, 0.1, "triangle", 0, 0.18);
+        playTone(783.99, 0.1, "triangle", 0.08, 0.18);
+        playTone(1046.5, 0.22, "triangle", 0.16, 0.2);
+      };
+      const playWrong = () => {
+        playTone(250, 0.14, "sawtooth", 0, 0.09);
+        playTone(195, 0.22, "sawtooth", 0.12, 0.09);
+      };
+      const playFanfare = () => {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, 0.2, "triangle", i * 0.1, 0.18));
+      };
+
+      /* ========================
+         Time & SVG Clock Utilities
+         ======================== */
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const svgEl = (tag, attrs = {}) => {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+        return el;
+      };
+      const normMin = (t) => ((t % 720) + 720) % 720;
+      const toTotal = (h, m) => normMin((h % 12) * 60 + m);
+      const fromTotal = (t) => {
+        const n = normMin(t);
+        const hi = Math.floor(n / 60);
+        return { hour: hi === 0 ? 12 : hi, minute: n % 60 };
+      };
+      const fmtDig = (h, m) => String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+      const fmtZh = (h, m) => (m === 0 ? `${h} 時整` : `${h} 時 ${m} 分`);
+      const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+      const shuffle = (arr) => {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+      };
+      const polar = (cx, cy, r, deg) => {
+        const rad = ((deg - 90) * Math.PI) / 180;
+        return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+      };
+
+      function createClockWidget(svgElement, { interactive = false } = {}) {
+        svgElement.innerHTML = "";
+        svgElement.appendChild(svgEl("circle", { cx: 150, cy: 150, r: 142, fill: "#E0E7FF", stroke: "#4F46E5", "stroke-width": 7 }));
+        svgElement.appendChild(svgEl("circle", { cx: 150, cy: 150, r: 126, fill: "#FFFFFF", stroke: "#C7D2FE", "stroke-width": 2 }));
+
+        const sectorPath = svgEl("path", { d: "", fill: "rgba(225,29,72,0.16)", stroke: "rgba(225,29,72,0.45)", "stroke-width": 1.5, visibility: "hidden" });
+        svgElement.appendChild(sectorPath);
+
+        const minHelperGroup = svgEl("g", { visibility: "hidden" });
+        for (let i = 1; i <= 12; i++) {
+          const pos = polar(150, 150, 134, i * 30);
+          const lbl = svgEl("text", { x: pos.x, y: pos.y + 4, "text-anchor": "middle", "font-size": "11", "font-weight": "900", fill: "#0284C7" });
+          lbl.textContent = String(i * 5);
+          minHelperGroup.appendChild(lbl);
+        }
+        svgElement.appendChild(minHelperGroup);
+
+        for (let i = 0; i < 60; i++) {
+          const maj = i % 5 === 0;
+          const p1 = polar(150, 150, maj ? 110 : 116, i * 6);
+          const p2 = polar(150, 150, 123, i * 6);
+          svgElement.appendChild(svgEl("line", {
+            x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
+            stroke: maj ? "#0F172A" : "#94A3B8", "stroke-width": maj ? 3.2 : 1.5, "stroke-linecap": "round"
+          }));
+        }
+
+        for (let h = 1; h <= 12; h++) {
+          const pos = polar(150, 150, 93, h * 30);
+          const txt = svgEl("text", { x: pos.x, y: pos.y + 7, "text-anchor": "middle", "font-size": "21", "font-weight": "900", fill: "#0F172A" });
+          txt.textContent = String(h);
+          svgElement.appendChild(txt);
+        }
+
+        const hourGroup = svgEl("g");
+        hourGroup.appendChild(svgEl("line", { x1: 150, y1: 158, x2: 150, y2: 84, stroke: "#E11D48", "stroke-width": 10, "stroke-linecap": "round" }));
+        const hourTip = svgEl("circle", { cx: 150, cy: 84, r: 7, fill: "#E11D48", stroke: "#FFF", "stroke-width": 2 });
+        hourGroup.appendChild(hourTip);
+        const hourHit = svgEl("line", { x1: 150, y1: 150, x2: 150, y2: 76, stroke: "transparent", "stroke-width": 28 });
+        hourGroup.appendChild(hourHit);
+        svgElement.appendChild(hourGroup);
+
+        const minGroup = svgEl("g");
+        minGroup.appendChild(svgEl("line", { x1: 150, y1: 162, x2: 150, y2: 44, stroke: "#0284C7", "stroke-width": 6.5, "stroke-linecap": "round" }));
+        const minTip = svgEl("circle", { cx: 150, cy: 44, r: 7.5, fill: "#0284C7", stroke: "#FFF", "stroke-width": 2 });
+        minGroup.appendChild(minTip);
+        const minHit = svgEl("line", { x1: 150, y1: 150, x2: 150, y2: 36, stroke: "transparent", "stroke-width": 28 });
+        minGroup.appendChild(minHit);
+        svgElement.appendChild(minGroup);
+
+        svgElement.appendChild(svgEl("circle", { cx: 150, cy: 150, r: 9, fill: "#0F172A", stroke: "#FFF", "stroke-width": 2.5 }));
+
+        let currentTotal = 0;
+        let showXray = false;
+        let canDrag = interactive;
+        let dragging = null;
+
+        function render() {
+          const { hour, minute } = fromTotal(currentTotal);
+          hourGroup.setAttribute("transform", `rotate(${currentTotal * 0.5} 150 150)`);
+          minGroup.setAttribute("transform", `rotate(${minute * 6} 150 150)`);
+
+          const sDeg = (hour % 12) * 30;
+          const p1 = polar(150, 150, 122, sDeg);
+          const p2 = polar(150, 150, 122, sDeg + 30);
+          sectorPath.setAttribute("d", `M 150 150 L ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A 122 122 0 0 1 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)} Z`);
+          sectorPath.setAttribute("visibility", showXray ? "visible" : "hidden");
+          minHelperGroup.setAttribute("visibility", showXray ? "visible" : "hidden");
+
+          hourHit.setAttribute("class", canDrag ? "clock-hand-hit" : "");
+          minHit.setAttribute("class", canDrag ? "clock-hand-hit" : "");
+          hourTip.setAttribute("r", canDrag ? "8" : "5");
+          minTip.setAttribute("r", canDrag ? "8.5" : "5");
+        }
+
+        function ptrAngle(e) {
+          const r = svgElement.getBoundingClientRect();
+          let d = (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI + 90;
+          if (d < 0) d += 360;
+          return d;
+        }
+
+        function onMove(e) {
+          if (!dragging || !canDrag) return;
+          const deg = ptrAngle(e);
+          const prev = currentTotal;
+          if (dragging === "minute") {
+            const pMin = prev % 60;
+            const nMin = Math.round(deg / 6) % 60;
+            let delta = nMin - pMin;
+            if (delta > 30) delta -= 60;
+            if (delta < -30) delta += 60;
+            if (delta !== 0) {
+              currentTotal = normMin(prev + delta);
+              render();
+              playTick();
+            }
+          } else {
+            const cMin = prev % 60;
+            const nH = Math.floor(((deg + 15) % 360) / 30);
+            const next = normMin(nH * 60 + cMin);
+            if (next !== prev) {
+              currentTotal = next;
+              render();
+              playTick();
+            }
+          }
+        }
+
+        svgElement.addEventListener("pointerdown", (e) => {
+          if (!canDrag) return;
+          unlockAudio();
+          dragging = (e.target === hourHit || e.target === hourTip) ? "hour" : "minute";
+          try { svgElement.setPointerCapture(e.pointerId); } catch (_) {}
+          onMove(e);
+        });
+        svgElement.addEventListener("pointermove", onMove);
+        const end = (e) => {
+          if (!dragging) return;
+          dragging = null;
+          try { svgElement.releasePointerCapture(e.pointerId); } catch (_) {}
+        };
+        svgElement.addEventListener("pointerup", end);
+        svgElement.addEventListener("pointercancel", end);
+
+        return {
+          setTime(h, m) { currentTotal = toTotal(h, m); render(); },
+          setTotalMinutes(t) { currentTotal = normMin(t); render(); },
+          getTotalMinutes() { return currentTotal; },
+          setXray(f) { showXray = Boolean(f); render(); },
+          setInteractive(f) { canDrag = Boolean(f); render(); }
+        };
+      }
+
+      /* ========================
+         Question Builders (20 Part A + 30 Part B = 50 Questions)
+         ======================== */
+      function buildHardDistractors(h, m) {
+        const key0 = `${h}:${m}`;
+        const list = [];
+        const add = (oh, om) => {
+          const nh = ((oh - 1 + 12) % 12) + 1;
+          const nm = ((om % 60) + 60) % 60;
+          const k = `${nh}:${nm}`;
+          if (k !== key0 && !list.some(x => x.k === k)) list.push({ h: nh, m: nm, k });
+        };
+        if (m >= 45) add(h + 1, m);
+        add(h, m + 5);
+        add(h, m - 5);
+        add(h + 1, m - 5);
+        add(h, m + 1);
+        add(h, m - 1);
+        return shuffle([
+          { isCorrect: true, main: fmtZh(h, m), sub: fmtDig(h, m) },
+          ...list.slice(0, 3).map(x => ({ isCorrect: false, main: fmtZh(x.h, x.m), sub: fmtDig(x.h, x.m) }))
+        ]);
+      }
+
+      function explainRead(h, m) {
+        const nextH = (h % 12) + 1;
+        return m >= 45
+          ? `紅色短針還在 ${h} 和 ${nextH} 的紅色扇形裡（還沒到 ${nextH}），分針指到 ${m} 分，所以是 ${fmtZh(h, m)}！`
+          : `紅色短針走過了 ${h}，分針先五個一數再數小格到 ${m} 分，合起來是 ${fmtZh(h, m)}！`;
+      }
+
+      function generatePartA1() {
+        // 10 questions: Mix of tricky read_choice, true/false bug-hunt, and set_clock
+        const used = new Set();
+        const pick = (minM, maxM) => {
+          for (let i = 0; i < 50; i++) {
+            const h = randInt(1, 12);
+            let m = randInt(minM, maxM);
+            if (m % 5 === 0 && m < 58) m += 1;
+            const k = `${h}:${m}`;
+            if (!used.has(k)) { used.add(k); return { h, m }; }
+          }
+          return { h: 7, m: 53 };
+        };
+        const qs = [];
+        // 4 tricky 46-59 read_choice
+        for (let i = 0; i < 4; i++) {
+          const { h, m } = pick(46, 59);
+          qs.push({
+            chapterId: "A1", mode: "read_choice", isTrap: true, h, m,
+            prompt: "🧚 雪拉比發現時空扭曲！快看清楚短針位置，現在究竟是幾時幾分？",
+            options: buildHardDistractors(h, m),
+            explanation: explainRead(h, m), answerText: fmtZh(h, m)
+          });
+        }
+        // 3 Bug-Hunt (Is the stated time correct or a trap?)
+        for (let i = 0; i < 3; i++) {
+          const { h, m } = pick(47, 58);
+          const isLie = i !== 1; // 2 lies (classic h+1 trap), 1 true
+          const claimH = isLie ? ((h % 12) + 1) : h;
+          qs.push({
+            chapterId: "A1", mode: "read_choice", isTrap: true, h, m,
+            prompt: `🔍 時空抓錯！火箭隊說這個鐘面是「${fmtZh(claimH, m)}」，請問他們說對了嗎？`,
+            options: [
+              { isCorrect: !isLie, main: "⭕ 說對了！", sub: `真的是 ${fmtZh(claimH, m)}` },
+              { isCorrect: isLie, main: "❌ 說錯了！", sub: `其實是 ${fmtZh(h, m)} 才對` }
+            ],
+            explanation: isLie
+              ? `火箭隊中了視覺陷阱！短針還沒跨過 ${claimH}，其實是 ${fmtZh(h, m)} 喔！`
+              : `答對了！這次真的是 ${fmtZh(h, m)} 沒錯！`,
+            answerText: isLie ? `說錯了（其實是 ${fmtZh(h, m)}）` : "說對了"
+          });
+        }
+        // 3 Precision set_clock (arbitrary minutes)
+        for (let i = 0; i < 3; i++) {
+          const { h, m } = pick(12, 57);
+          qs.push({
+            chapterId: "A1", mode: "set_clock", isTrap: m >= 45, h, m,
+            prompt: `🧚 幫雪拉比校正時空齒輪！請撥出「${fmtZh(h, m)}」：`,
+            explanation: explainRead(h, m), answerText: fmtZh(h, m)
+          });
+        }
+        return qs;
+      }
+
+      function generatePartA2() {
+        // 10 questions: 4 "almost next hour" mental dial + 3 high-similarity clock_choice + 3 precision dial
+        const qs = [];
+        const almostList = shuffle([
+          { nextH: 9, diff: 5, h: 8, m: 55 },
+          { nextH: 4, diff: 10, h: 3, m: 50 },
+          { nextH: 12, diff: 5, h: 11, m: 55 },
+          { nextH: 7, diff: 3, h: 6, m: 57 }
+        ]);
+        almostList.forEach((item) => {
+          qs.push({
+            chapterId: "A2", mode: "set_clock_calc", isTrap: true, h: item.h, m: item.m,
+            startH: item.nextH, startM: 0,
+            prompt: `🌠 基拉祈許願題：「再過 ${item.diff} 分鐘就是 ${item.nextH} 時整」，請問現在是幾時幾分？直接撥出來！`,
+            explanation: `從 ${item.nextH} 時整往前倒轉 ${item.diff} 分鐘，就是 ${fmtZh(item.h, item.m)}！`,
+            answerText: fmtZh(item.h, item.m)
+          });
+        });
+
+        // 3 High-similarity 3-clock choice
+        const triples = [
+          { h: 5, m: 48, w1: [6, 48], w2: [5, 43] },
+          { h: 10, m: 54, w1: [11, 54], w2: [10, 49] },
+          { h: 2, m: 37, w1: [2, 32], w2: [3, 37] }
+        ];
+        triples.forEach((t) => {
+          qs.push({
+            chapterId: "A2", mode: "clock_choice", wideLayout: true, isTrap: t.m >= 45,
+            prompt: `🌠 哪一個鐘面才是精準的「${fmtZh(t.h, t.m)}」？請小心看清刻度打 ✓！`,
+            clockOptions: shuffle([
+              { h: t.h, m: t.m, isCorrect: true },
+              { h: t.w1[0], m: t.w1[1], isCorrect: false },
+              { h: t.w2[0], m: t.w2[1], isCorrect: false }
+            ]),
+            explanation: explainRead(t.h, t.m),
+            answerText: fmtZh(t.h, t.m)
+          });
+        });
+
+        // 3 More precision dial (arbitrary 1..59)
+        [[4, 23], [8, 52], [1, 49]].forEach(([h, m]) => {
+          qs.push({
+            chapterId: "A2", mode: "set_clock", isTrap: m >= 45, h, m,
+            prompt: `🌠 最後衝刺！請幫基拉祈撥出「${fmtZh(h, m)}」啟動星願：`,
+            explanation: explainRead(h, m), answerText: fmtZh(h, m)
+          });
+        });
+        return qs;
+      }
+
+      function generatePartBChapter(chapterId) {
+        const ch = CHAPTERS.find(c => c.id === chapterId);
+        const meta = { storyAvatar: ch.emoji, storyTitle: ch.title, storySub: `傳說夥伴：${ch.pokemon}` };
+        const wrap = (arr) => arr.map((q, idx) => ({
+          ...meta, ...q, chapterId,
+          storySub: `${ch.pokemon}・連貫劇情第 ${idx + 1} / ${arr.length} 題`
+        }));
+
+        if (chapterId === "B1") {
+          // 帝牙盧卡 (4 Qs)
+          const clocks = [
+            { h: 8, m: 0, label: "⚙️ 啟動齒輪" },
+            { h: 9, m: 0, label: "💎 收集晶體" },
+            { h: 11, m: 0, label: "🌀 封印裂縫" }
+          ];
+          return wrap([
+            {
+              mode: "story_choice", wideLayout: true, storyClocks: clocks, storyArrows: false,
+              prompt: "【1/4】帝牙盧卡上午 8 時啟動時空齒輪，1 小時後牠正在做什麼任務？",
+              options: shuffle([
+                { isCorrect: true, main: "💎 收集晶體", sub: "上午 9 時" },
+                { isCorrect: false, main: "🌀 封印裂縫", sub: "上午 11 時" },
+                { isCorrect: false, main: "⚙️ 啟動齒輪", sub: "上午 8 時" },
+                { isCorrect: false, main: "😴 休息充電", sub: "中午 12 時" }
+              ]),
+              explanation: "上午 8 時過 1 小時是上午 9 時，看行程表，9 時正在收集晶體！",
+              answerText: "收集晶體（上午 9 時）"
+            },
+            {
+              mode: "story_choice", wideLayout: true, storyClocks: clocks, storyArrows: false,
+              prompt: "【2/4】帝牙盧卡從「啟動齒輪（8 時）」到「封印裂縫（11 時）」，一共花了幾小時？",
+              options: shuffle([
+                { isCorrect: true, main: "3 小時", sub: "8 → 9 → 10 → 11" },
+                { isCorrect: false, main: "4 小時", sub: "小心別多算頭尾" },
+                { isCorrect: false, main: "2 小時", sub: "再數數看大格" },
+                { isCorrect: false, main: "5 小時", sub: "再數數看大格" }
+              ]),
+              explanation: "時針從 8 走到 11 共走了 3 大格，所以花了 3 小時！",
+              answerText: "3 小時"
+            },
+            {
+              mode: "clock_choice", wideLayout: true, isTrap: true,
+              prompt: "【3/4】裂縫快失控了！帝牙盧卡必須在下午「4 點多」按下封印開關，請選出正確鐘面打 ✓！",
+              clockOptions: shuffle([
+                { h: 4, m: 18, isCorrect: true },
+                { h: 3, m: 54, isCorrect: false },
+                { h: 5, m: 6, isCorrect: false }
+              ]),
+              explanation: "4 時 18 分的短針走過 4、還沒到 5，才是 4 點多；3 時 54 分還沒到 4 點喔！",
+              answerText: "4 時 18 分"
+            },
+            {
+              mode: "set_clock_calc", h: 4, m: 48, startH: 4, startM: 18, isTrap: true,
+              prompt: "【4/4】封印開關在 4 時 18 分按下，再經過「30 分鐘」時空塔就徹底修復！請算出時間並動手撥出來！",
+              explanation: "18 分加上 30 分鐘是 48 分，所以修復完成的時刻是 4 時 48 分！",
+              answerText: "4 時 48 分"
+            }
+          ]);
+        }
+
+        if (chapterId === "B2") {
+          // 裂空座 (4 Qs)
+          const seq = [
+            { h: 5, m: 0, label: "⚔️ 開始對戰" },
+            { h: 5, m: 22, label: "💫 擊退對手" },
+            { h: 5, m: 45, label: "🍎 慶祝吃樹果" }
+          ];
+          return wrap([
+            {
+              mode: "clock_choice", wideLayout: true,
+              storyClocks: [{ h: 2, m: 0, label: "🐉 天空之柱出發（2 時）" }], storyArrows: true,
+              prompt: "【1/4】裂空座下午 2 時出發巡邏臭氧層，飛完一圈要 3 小時，飛回來會是哪一個鐘面？",
+              clockOptions: shuffle([
+                { h: 5, m: 0, isCorrect: true },
+                { h: 6, m: 0, isCorrect: false },
+                { h: 4, m: 0, isCorrect: false }
+              ]),
+              explanation: "下午 2 時往後數 3 小時：2 → 3 → 4 → 5，所以是下午 5 時整！",
+              answerText: "下午 5 時整"
+            },
+            {
+              mode: "story_choice", wideLayout: true, storyClocks: seq, storyArrows: true,
+              prompt: "【2/4】途中遇到代歐奇希斯！從「開始對戰（5 時）」到「擊退對手」，分針走了幾小格？經過幾分鐘？",
+              options: shuffle([
+                { isCorrect: true, main: "22 小格（22 分鐘）", sub: "先數到 20 再加 2 小格" },
+                { isCorrect: false, main: "20 小格（20 分鐘）", sub: "長針有超過 4 喔" },
+                { isCorrect: false, main: "25 小格（25 分鐘）", sub: "還沒走到 5 喔" },
+                { isCorrect: false, main: "4 小格（4 分鐘）", sub: "要五個一數喔" }
+              ]),
+              explanation: "分針從 12 走到 4 是 20 小格，再多 2 小格就是 22 小格（22 分鐘）！",
+              answerText: "22 小格（22 分鐘）"
+            },
+            {
+              mode: "story_choice", wideLayout: true, storyClocks: seq, storyArrows: true,
+              prompt: "【3/4】接著從「擊退對手（5 時 22 分）」到「慶祝吃樹果（5 時 45 分）」，又過了幾分鐘？",
+              options: shuffle([
+                { isCorrect: true, main: "23 分鐘", sub: "45 - 22 = 23" },
+                { isCorrect: false, main: "25 分鐘", sub: "再算算看 45 減 22" },
+                { isCorrect: false, main: "18 分鐘", sub: "再算算看" },
+                { isCorrect: false, main: "33 分鐘", sub: "再算算看" }
+              ]),
+              explanation: "從 22 分到 45 分，45 - 22 = 23，一共又經過了 23 分鐘！",
+              answerText: "23 分鐘"
+            },
+            {
+              mode: "set_clock_calc", h: 6, m: 30, startH: 7, startM: 30,
+              prompt: "【4/4】裂空座晚上 7 時 30 分要回巢睡覺，牠提前「1 小時」先去雲海吃晚餐，請撥出吃晚餐的時刻！",
+              explanation: "7 時 30 分往前退 1 小時，時針退 1 大格變成 6，所以是 6 時 30 分！",
+              answerText: "6 時 30 分"
+            }
+          ]);
+        }
+
+        if (chapterId === "B3") {
+          // 超夢 (5 Qs)
+          const sched = [
+            { h: 9, m: 0, label: "🧠 念力暖身" },
+            { h: 10, m: 0, label: "⚡ 閃電衝刺" },
+            { h: 12, m: 0, label: "🍱 冠軍午餐" }
+          ];
+          const seq = [
+            { h: 2, m: 0, label: "🧘 開始冥想" },
+            { h: 4, m: 0, label: "✨ 結束冥想" },
+            { h: 4, m: 36, label: "🔮 收服能量球" }
+          ];
+          return wrap([
+            {
+              mode: "story_choice", wideLayout: true, storyClocks: sched, storyArrows: false,
+              prompt: "【1/5】超夢在神秘島辦特訓！從「念力暖身（9 時）」到「冠軍午餐（12 時）」，一共經過幾小時？",
+              options: shuffle([
+                { isCorrect: true, main: "3 小時", sub: "9 → 10 → 11 → 12" },
+                { isCorrect: false, main: "4 小時", sub: "小心別多算 1 小時" },
+                { isCorrect: false, main: "2 小時", sub: "再數數看大格" },
+                { isCorrect: false, main: "1 小時", sub: "再數數看大格" }
+              ]),
+              explanation: "從 9 時走到 12 時一共走了 3 大格，所以經過了 3 小時！",
+              answerText: "3 小時"
+            },
+            {
+              mode: "elapsed_choice", h: 10, m: 0,
+              prompt: "【2/5】上午 10 時開始「閃電衝刺」，連續衝刺 45 分鐘後休息，請問休息時是幾時幾分？",
+              options: shuffle([
+                { isCorrect: true, main: "10 時 45 分", sub: "10:45" },
+                { isCorrect: false, main: "11 時 45 分", sub: "11:45" },
+                { isCorrect: false, main: "10 時 35 分", sub: "10:35" },
+                { isCorrect: false, main: "10 時 50 分", sub: "10:50" }
+              ]),
+              explanation: "10 時整再多走 45 分鐘（9 大格），就是 10 時 45 分！",
+              answerText: "10 時 45 分"
+            },
+            {
+              mode: "clock_choice", wideLayout: true, isTrap: true,
+              prompt: "【3/5】吃完午餐後，超夢在下午「1 點多」發動 Mega 超進化！請選出正確鐘面打 ✓！",
+              clockOptions: shuffle([
+                { h: 1, m: 27, isCorrect: true },
+                { h: 12, m: 55, isCorrect: false },
+                { h: 2, m: 5, isCorrect: false }
+              ]),
+              explanation: "1 時 27 分短針在 1 和 2 之間才是 1 點多；12 時 55 分還沒到 1 點喔！",
+              answerText: "1 時 27 分"
+            },
+            {
+              mode: "story_choice", wideLayout: true, storyClocks: seq, storyArrows: true,
+              prompt: "【4/5】下午超夢開始特訓冥想，從 2 時冥想到 4 時結束，請問一共冥想了幾小時？",
+              options: shuffle([
+                { isCorrect: true, main: "2 小時", sub: "2 時 → 4 時" },
+                { isCorrect: false, main: "3 小時", sub: "小心別多算" },
+                { isCorrect: false, main: "4 小時", sub: "再看一次鐘面" },
+                { isCorrect: false, main: "1 小時", sub: "再看一次鐘面" }
+              ]),
+              explanation: "從 2 時走到 4 時，時針走了 2 大格，所以是 2 小時！",
+              answerText: "2 小時"
+            },
+            {
+              mode: "story_choice", wideLayout: true, storyClocks: seq, storyArrows: true,
+              prompt: "【5/5】接續上一題！從「結束冥想（4 時）」到「收服能量球」，分針走了幾小格？經過幾分鐘？",
+              options: shuffle([
+                { isCorrect: true, main: "36 小格（36 分鐘）", sub: "數到 35 再加 1 小格" },
+                { isCorrect: false, main: "35 小格（35 分鐘）", sub: "長針有超過 7 喔" },
+                { isCorrect: false, main: "40 小格（40 分鐘）", sub: "還沒到 8 喔" },
+                { isCorrect: false, main: "7 小格（7 分鐘）", sub: "要五個一數喔" }
+              ]),
+              explanation: "長針走到 7 是 35 分，再多 1 小格是 36 小格，經過 36 分鐘！",
+              answerText: "36 小格（36 分鐘）"
+            }
+          ]);
+        }
+
+        if (chapterId === "B4") {
+          // 洛奇亞＆鳳王 (4 Qs)
+          return wrap([
+            {
+              mode: "elapsed_choice", h: 11, m: 0,
+              prompt: "【1/4】洛奇亞上午 11 時從漩渦列島起飛，飛了 2 小時到達鈴鐺塔找鳳王，到達時是下午幾時？",
+              options: shuffle([
+                { isCorrect: true, main: "下午 1 時", sub: "11 → 12 → 1" },
+                { isCorrect: false, main: "下午 2 時", sub: "多數 1 小時囉" },
+                { isCorrect: false, main: "中午 12 時", sub: "只數了 1 小時" },
+                { isCorrect: false, main: "下午 3 時", sub: "再數一次大格" }
+              ]),
+              explanation: "從 11 時往後數 2 大格：11→12（1小時）→1（2小時），所以是下午 1 時！",
+              answerText: "下午 1 時"
+            },
+            {
+              mode: "elapsed_choice", h: 1, m: 15,
+              prompt: "【2/4】見面後，鳳王在下午 1 時 15 分展開彩虹翅膀飛行 30 分鐘灑下羽毛，結束時是幾時幾分？",
+              options: shuffle([
+                { isCorrect: true, main: "1 時 45 分", sub: "15 + 30 = 45" },
+                { isCorrect: false, main: "1 時 35 分", sub: "再算一次 15 + 30" },
+                { isCorrect: false, main: "2 時 15 分", sub: "那是過 1 小時喔" },
+                { isCorrect: false, main: "1 時 50 分", sub: "再數數看大格" }
+              ]),
+              explanation: "15 分再加 30 分鐘（分針多走 6 大格），會走到 9，就是 1 時 45 分！",
+              answerText: "1 時 45 分"
+            },
+            {
+              mode: "clock_choice", wideLayout: true, isTrap: true,
+              prompt: "【3/4】兩隻神獸約好下午「5 點多」一起在海邊看夕陽，哪一個鐘面是 5 點多？",
+              clockOptions: shuffle([
+                { h: 5, m: 14, isCorrect: true },
+                { h: 4, m: 56, isCorrect: false },
+                { h: 6, m: 2, isCorrect: false }
+              ]),
+              explanation: "5 時 14 分才是 5 點多；4 時 56 分還沒到 5 點，6 時 2 分已經 6 點多囉！",
+              answerText: "5 時 14 分"
+            },
+            {
+              mode: "set_clock", h: 5, m: 50, isTrap: true,
+              prompt: "【4/4】夕陽將在「5 時 50 分」沉入大海！請小心別把短針撥過 6，幫鳳王撥出 5 時 50 分：",
+              explanation: "5 時 50 分短針很靠近 6 但還在 5～6 區間裡，長針指著 10！",
+              answerText: "5 時 50 分"
+            }
+          ]);
+        }
+
+        if (chapterId === "B5") {
+          // 固拉多＆蓋歐卡 (4 Qs)
+          const seq = [
+            { h: 7, m: 0, label: "🌧️ 開始造雨" },
+            { h: 7, m: 15, label: "🌤️ 雨停了" },
+            { h: 7, m: 40, label: "☀️ 烤乾地面" }
+          ];
+          return wrap([
+            {
+              mode: "clock_choice", wideLayout: true,
+              storyClocks: [{ h: 3, m: 0, label: "🏁 比賽起跑（3 時）" }], storyArrows: true,
+              prompt: "【1/4】固拉多和蓋歐卡比賽衝向海岸要花 4 小時！下午 3 時起跑，抵達終點會是哪一個鐘面？",
+              clockOptions: shuffle([
+                { h: 7, m: 0, isCorrect: true },
+                { h: 6, m: 0, isCorrect: false },
+                { h: 8, m: 0, isCorrect: false }
+              ]),
+              explanation: "從 3 時往後數 4 大格：3→4→5→6→7，終點時刻是下午 7 時整！",
+              answerText: "下午 7 時整"
+            },
+            {
+              mode: "story_choice", wideLayout: true, storyClocks: seq, storyArrows: true,
+              prompt: "【2/4】到達海岸後蓋歐卡開始造雨！從 7 時到 7 時 15 分雨停，分針走了幾大格？經過幾分鐘？",
+              options: shuffle([
+                { isCorrect: true, main: "3 大格（15 分鐘）", sub: "5、10、15" },
+                { isCorrect: false, main: "15 大格（15 分鐘）", sub: "是 15 小格不是大格喔" },
+                { isCorrect: false, main: "4 大格（20 分鐘）", sub: "再看長針指哪裡" },
+                { isCorrect: false, main: "2 大格（10 分鐘）", sub: "再看長針指哪裡" }
+              ]),
+              explanation: "長針從 12 走到 3，一共走了 3 大格，5×3 = 15 分鐘！",
+              answerText: "3 大格（15 分鐘）"
+            },
+            {
+              mode: "story_choice", wideLayout: true, storyClocks: seq, storyArrows: true,
+              prompt: "【3/4】接著固拉多把地面烤乾！從「雨停（7 時 15 分）」到「烤乾（7 時 40 分）」，分針又走了幾大格？幾分鐘？",
+              options: shuffle([
+                { isCorrect: true, main: "5 大格（25 分鐘）", sub: "從 3 走到 8" },
+                { isCorrect: false, main: "8 大格（40 分鐘）", sub: "那是從 12 開始算喔" },
+                { isCorrect: false, main: "4 大格（20 分鐘）", sub: "3 到 8 是 5 大格" },
+                { isCorrect: false, main: "6 大格（30 分鐘）", sub: "再數一次大格" }
+              ]),
+              explanation: "長針從 3 走到 8，走了 5 大格（40 - 15 = 25），經過 25 分鐘！",
+              answerText: "5 大格（25 分鐘）"
+            },
+            {
+              mode: "elapsed_choice", h: 8, m: 20,
+              prompt: "【4/4】兩隻神獸和好並在 8 時 20 分開慶功宴！如果廚師在「2 小時前」就開始煮大餐，那是幾時幾分？",
+              options: shuffle([
+                { isCorrect: true, main: "6 時 20 分", sub: "8 時往前退 2 小時" },
+                { isCorrect: false, main: "10 時 20 分", sub: "那是 2 小時後喔" },
+                { isCorrect: false, main: "7 時 20 分", sub: "只退了 1 小時" },
+                { isCorrect: false, main: "6 時 00 分", sub: "分鐘也要保留喔" }
+              ]),
+              explanation: "8 時 20 分往前退 2 小時（8→7→6），分鐘不變，是 6 時 20 分！",
+              answerText: "6 時 20 分"
+            }
+          ]);
+        }
+
+        if (chapterId === "B6") {
+          // 蒼響＆藏瑪然特 (4 Qs)
+          const sched = [
+            { h: 6, m: 0, label: "⚔️ 劍盾晨練" },
+            { h: 8, m: 0, label: "🌲 巡邏森林" },
+            { h: 11, m: 0, label: "🏰 守護宮殿" }
+          ];
+          return wrap([
+            {
+              mode: "story_choice", wideLayout: true, storyClocks: sched, storyArrows: false,
+              prompt: "【1/4】蒼響上午 6 時開始劍盾晨練，2 小時後牠正在執行哪一項任務？",
+              options: shuffle([
+                { isCorrect: true, main: "🌲 巡邏森林", sub: "上午 8 時" },
+                { isCorrect: false, main: "🏰 守護宮殿", sub: "上午 11 時" },
+                { isCorrect: false, main: "⚔️ 劍盾晨練", sub: "上午 6 時" },
+                { isCorrect: false, main: "🍖 吃烤肉", sub: "中午 12 時" }
+              ]),
+              explanation: "上午 6 時過 2 小時是上午 8 時，行程表上 8 時正在巡邏森林！",
+              answerText: "巡邏森林（上午 8 時）"
+            },
+            {
+              mode: "story_choice", wideLayout: true, storyClocks: sched, storyArrows: false,
+              prompt: "【2/4】從「巡邏森林（8 時）」到「守護宮殿（11 時）」，中間一共經過了幾小時？",
+              options: shuffle([
+                { isCorrect: true, main: "3 小時", sub: "8 → 9 → 10 → 11" },
+                { isCorrect: false, main: "4 小時", sub: "小心多算 1 小時" },
+                { isCorrect: false, main: "2 小時", sub: "再數數看" },
+                { isCorrect: false, main: "5 小時", sub: "再數數看" }
+              ]),
+              explanation: "時針從 8 走到 11 走了 3 大格，所以經過了 3 小時！",
+              answerText: "3 小時"
+            },
+            {
+              mode: "elapsed_choice", h: 3, m: 12,
+              prompt: "【3/4】下午 3 時 12 分出現極巨化怪物！蒼響使出巨獸斬戰鬥 25 分鐘獲勝，獲勝時是幾時幾分？",
+              options: shuffle([
+                { isCorrect: true, main: "3 時 37 分", sub: "12 + 25 = 37" },
+                { isCorrect: false, main: "3 時 35 分", sub: "再算一次 12 + 25" },
+                { isCorrect: false, main: "3 時 47 分", sub: "多加 10 分鐘囉" },
+                { isCorrect: false, main: "4 時 37 分", sub: "還沒過 4 點喔" }
+              ]),
+              explanation: "12 分加上 25 分鐘（12 + 25 = 37），獲勝時刻是 3 時 37 分！",
+              answerText: "3 時 37 分"
+            },
+            {
+              mode: "set_clock_calc", h: 7, m: 45, startH: 8, startM: 0, isTrap: true,
+              prompt: "【4/4】晚上 8 時整要放勝利煙火，藏瑪然特提前「15 分鐘」就到廣場卡位！請算出並撥出卡位時間：",
+              explanation: "從 8 時整往前倒轉 15 分鐘（3 大格），就是 7 時 45 分！",
+              answerText: "7 時 45 分"
+            }
+          ]);
+        }
+
+        // B7: 阿爾宙斯 (5 Qs)
+        const seq7 = [
+          { h: 2, m: 0, label: "🪨 發放石板" },
+          { h: 5, m: 0, label: "✨ 開始儀式" },
+          { h: 5, m: 48, label: "👑 儀式圓滿" }
+        ];
+        return wrap([
+          {
+            mode: "elapsed_choice", h: 10, m: 0,
+            prompt: "【1/5】阿爾宙斯召喚群獸！大家上午 10 時出發前往槍之柱，走 3 小時到達，到達時是下午幾時？",
+            options: shuffle([
+              { isCorrect: true, main: "下午 1 時", sub: "10 → 11 → 12 → 1" },
+              { isCorrect: false, main: "中午 12 時", sub: "只走了 2 小時" },
+              { isCorrect: false, main: "下午 2 時", sub: "多算 1 小時囉" },
+              { isCorrect: false, main: "下午 3 時", sub: "再數一次大格" }
+            ]),
+            explanation: "10 時往後數 3 大格：10→11→12→1，跨越中午 12 時變成下午 1 時！",
+            answerText: "下午 1 時"
+          },
+          {
+            mode: "clock_choice", wideLayout: true, isTrap: true,
+            prompt: "【2/5】傳說神獸大會在下午「2 點多」正式揭幕，請選出正確的鐘面打 ✓！",
+            clockOptions: shuffle([
+              { h: 2, m: 9, isCorrect: true },
+              { h: 1, m: 58, isCorrect: false },
+              { h: 3, m: 4, isCorrect: false }
+            ]),
+            explanation: "2 時 9 分短針過了 2 才是 2 點多；1 時 58 分雖然幾乎貼著 2，但還沒到 2 點喔！",
+            answerText: "2 時 9 分"
+          },
+          {
+            mode: "story_choice", wideLayout: true, storyClocks: seq7, storyArrows: true,
+            prompt: "【3/5】從「發放石板（2 時）」到「開始儀式（5 時）」，中間準備了幾小時？",
+            options: shuffle([
+              { isCorrect: true, main: "3 小時", sub: "2 → 3 → 4 → 5" },
+              { isCorrect: false, main: "4 小時", sub: "小心別多算" },
+              { isCorrect: false, main: "2 小時", sub: "再數一次" },
+              { isCorrect: false, main: "5 小時", sub: "再數一次" }
+            ]),
+            explanation: "時針從 2 走到 5 共走了 3 大格，所以準備了 3 小時！",
+            answerText: "3 小時"
+          },
+          {
+            mode: "story_choice", wideLayout: true, storyClocks: seq7, storyArrows: true,
+            prompt: "【4/5】接續上一題！從「開始儀式（5 時）」到「儀式圓滿」，分針走了幾小格？經過幾分鐘？",
+            options: shuffle([
+              { isCorrect: true, main: "48 小格（48 分鐘）", sub: "數到 45 再加 3 小格" },
+              { isCorrect: false, main: "45 小格（45 分鐘）", sub: "長針有超過 9 喔" },
+              { isCorrect: false, main: "50 小格（50 分鐘）", sub: "還沒到 10 喔" },
+              { isCorrect: false, main: "58 小格（58 分鐘）", sub: "再看長針位置" }
+            ]),
+            explanation: "長針走到 9 是 45 分，再多 3 小格（46、47、48），所以是 48 小格（48 分鐘）！",
+            answerText: "48 小格（48 分鐘）"
+          },
+          {
+            mode: "set_clock_calc", h: 5, m: 58, startH: 5, startM: 48, isTrap: true,
+            prompt: "【5/5 終極壓軸！】儀式在 5 時 48 分圓滿結束，再過「10 分鐘」阿爾宙斯就要開啟傳送門！請算出並親手撥出開啟時間：",
+            explanation: "48 分加 10 分鐘是 58 分，也就是超容易看錯的「5 時 58 分」！短針幾乎快貼到 6 但還沒過 6 喔！",
+            answerText: "5 時 58 分"
+          }
+        ]);
+      }
+
+      function buildQuestionsForScope(scope) {
+        if (scope === "ALL") {
+          return [
+            ...generatePartA1(),
+            ...generatePartA2(),
+            ...["B1", "B2", "B3", "B4", "B5", "B6", "B7"].flatMap(generatePartBChapter)
+          ];
+        }
+        if (scope === "PART_A") return [...generatePartA1(), ...generatePartA2()];
+        if (scope === "PART_B") return ["B1", "B2", "B3", "B4", "B5", "B6", "B7"].flatMap(generatePartBChapter);
+        if (scope === "A1") return generatePartA1();
+        if (scope === "A2") return generatePartA2();
+        return generatePartBChapter(scope);
+      }
+
+      /* ========================
+         State & Storage
+         ======================== */
+      const STORE_KEY = "clock_explorer_stage2_v1";
+      let saved = { caught: [], bestScore: 0 };
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.caught)) saved = p;
+        }
+      } catch (_) {}
+
+      const persist = () => {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (_) {}
+      };
+
+      const state = {
+        view: "home",
+        scope: "ALL",
+        scopeLabel: "",
+        questions: [],
+        index: 0,
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        firstTryCorrect: 0,
+        hadWrong: false,
+        solved: false,
+        mistakes: [],
+        xray: false,
+        timerSec: 30,
+        timerId: null
+      };
+
+      /* ========================
+         DOM Refs
+         ======================== */
+      const viewHome = document.getElementById("view-home");
+      const viewGame = document.getElementById("view-game");
+      const viewResult = document.getElementById("view-result");
+      const btnS2Home = document.getElementById("btn-s2-home");
+      const btnBgm = document.getElementById("btn-bgm");
+      const btnSound = document.getElementById("btn-sound");
+
+      const dexGrid = document.getElementById("dex-grid");
+      const dexSummary = document.getElementById("dex-summary");
+      const gridPartA = document.getElementById("grid-partA");
+      const gridPartB = document.getElementById("grid-partB");
+
+      const hudChapter = document.getElementById("hud-chapter");
+      const hudProgress = document.getElementById("hud-progress");
+      const hudScore = document.getElementById("hud-score");
+      const hudCombo = document.getElementById("hud-combo");
+      const hudProgressFill = document.getElementById("hud-progress-fill");
+      const hudTimerText = document.getElementById("hud-timer-text");
+      const hudTimerFill = document.getElementById("hud-timer-fill");
+
+      const gameCard = document.getElementById("game-card");
+      const mainClockPanel = document.getElementById("main-clock-panel");
+      const btnXray = document.getElementById("btn-xray");
+      const btnXrayInline = document.getElementById("btn-xray-inline");
+      const clockDragHint = document.getElementById("clock-drag-hint");
+      const storyBanner = document.getElementById("story-banner");
+      const storyAvatar = document.getElementById("story-avatar");
+      const storyTitle = document.getElementById("story-title");
+      const storySub = document.getElementById("story-sub");
+      const qTypeBadge = document.getElementById("q-type-badge");
+      const qStoryStrip = document.getElementById("q-story-strip");
+      const qPrompt = document.getElementById("q-prompt");
+      const qTargetBox = document.getElementById("q-target-box");
+      const qTargetDig = document.getElementById("q-target-dig");
+      const qTargetZh = document.getElementById("q-target-zh");
+      const qOptions = document.getElementById("q-options");
+      const qClockChoices = document.getElementById("q-clock-choices");
+      const qDialPanel = document.getElementById("q-dial-panel");
+      const btnSubmitDial = document.getElementById("btn-submit-dial");
+      const feedbackBox = document.getElementById("feedback-box");
+      const btnNext = document.getElementById("btn-next");
+
+      const resTrophy = document.getElementById("res-trophy");
+      const resTitle = document.getElementById("res-title");
+      const resSubtitle = document.getElementById("res-subtitle");
+      const resCatchMsg = document.getElementById("res-catch-msg");
+      const resScore = document.getElementById("res-score");
+      const resAccuracy = document.getElementById("res-accuracy");
+      const resCombo = document.getElementById("res-combo");
+      const resTotal = document.getElementById("res-total");
+      const resMistakesWrap = document.getElementById("res-mistakes-wrap");
+      const resMistakesList = document.getElementById("res-mistakes-list");
+      const btnRetryMistakes = document.getElementById("btn-retry-mistakes");
+
+      const gameClock = createClockWidget(document.getElementById("game-clock-svg"), { interactive: false });
+      let auxClocks = [];
+
+      /* ========================
+         Menu & Pokedex Render
+         ======================== */
+      function renderMenu() {
+        dexSummary.textContent = `已收服 ${saved.caught.length} / ${CHAPTERS.length}`;
+        dexGrid.innerHTML = "";
+        CHAPTERS.forEach((ch) => {
+          const isCaught = saved.caught.includes(ch.id);
+          const div = document.createElement("div");
+          div.className = "dex-slot" + (isCaught ? " caught" : "");
+          const em = document.createElement("div");
+          em.className = "dex-emoji";
+          em.textContent = ch.emoji;
+          const nm = document.createElement("div");
+          nm.textContent = isCaught ? ch.pokemon : "？？？";
+          div.append(em, nm);
+          dexGrid.appendChild(div);
+        });
+
+        gridPartA.innerHTML = "";
+        gridPartB.innerHTML = "";
+        CHAPTERS.forEach((ch) => {
+          const isCaught = saved.caught.includes(ch.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chapter-card";
+          const top = document.createElement("div");
+          top.className = "chapter-top";
+          const em = document.createElement("span");
+          em.style.fontSize = "1.45rem";
+          em.textContent = ch.emoji;
+          const tag = document.createElement("span");
+          tag.className = "ch-tag" + (isCaught ? " done" : "");
+          tag.textContent = isCaught ? `✅ 已收服 ${ch.pokemon}` : `${ch.count} 題`;
+          top.append(em, tag);
+
+          const h = document.createElement("h4");
+          h.className = "ch-title";
+          h.textContent = ch.title;
+          const p = document.createElement("p");
+          p.className = "ch-desc";
+          p.textContent = ch.desc;
+
+          btn.append(top, h, p);
+          btn.addEventListener("click", () => {
+            playClick();
+            startChallenge(ch.id, ch.title);
+          });
+          (ch.part === "A" ? gridPartA : gridPartB).appendChild(btn);
+        });
+      }
+
+      function showView(v) {
+        state.view = v;
+        viewHome.classList.toggle("hidden", v !== "home");
+        viewGame.classList.toggle("hidden", v !== "game");
+        viewResult.classList.toggle("hidden", v !== "result");
+        btnS2Home.classList.toggle("hidden", v === "home");
+        if (v !== "game") {
+          stopBgm();
+          stopTimer();
+        }
+        if (v === "home") renderMenu();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /* ========================
+         Bonus Timer (Encouragement only, never fails user)
+         ======================== */
+      function stopTimer() {
+        if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.timerSec = 30;
+        hudTimerText.textContent = "30s";
+        hudTimerFill.style.width = "100%";
+        state.timerId = setInterval(() => {
+          if (state.solved || state.view !== "game") { stopTimer(); return; }
+          state.timerSec = Math.max(0, state.timerSec - 1);
+          hudTimerText.textContent = state.timerSec > 0 ? `${state.timerSec}s` : "慢慢想沒關係！";
+          hudTimerFill.style.width = `${(state.timerSec / 30) * 100}%`;
+          if (state.timerSec === 0) stopTimer();
+        }, 1000);
+      }
+
+      /* ========================
+         Gameplay
+         ======================== */
+      function setXray(flag) {
+        state.xray = flag;
+        gameClock.setXray(flag);
+        auxClocks.forEach(c => c.setXray(flag));
+        const txt = flag ? "🔍 透視輔助鏡：開" : "🔍 透視輔助鏡：關";
+        btnXray.setAttribute("aria-pressed", String(flag));
+        btnXray.textContent = txt;
+        btnXrayInline.setAttribute("aria-pressed", String(flag));
+        btnXrayInline.textContent = txt;
+      }
+
+      function startChallenge(scope, label, customQs = null) {
+        unlockAudio();
+        state.scope = scope;
+        state.scopeLabel = label;
+        state.questions = customQs ? customQs.map(q => ({ ...q })) : buildQuestionsForScope(scope);
+        state.index = 0;
+        state.score = 0;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.firstTryCorrect = 0;
+        state.mistakes = [];
+        showView("game");
+        renderQuestion();
+        startBgm();
+      }
+
+      function renderQuestion() {
+        const q = state.questions[state.index];
+        const ch = CHAPTERS.find(c => c.id === q.chapterId);
+        state.hadWrong = false;
+        state.solved = false;
+        auxClocks = [];
+        setXray(false);
+        startTimer();
+
+        hudChapter.textContent = `${ch.emoji} ${ch.pokemon}`;
+        hudProgress.textContent = `第 ${state.index + 1} / ${state.questions.length} 題`;
+        hudScore.textContent = `⭐ ${state.score} 分`;
+        hudCombo.textContent = `🔥 連擊 ${state.combo}`;
+        hudProgressFill.style.width = `${(state.index / state.questions.length) * 100}%`;
+
+        feedbackBox.className = "feedback-box hidden";
+        feedbackBox.textContent = "";
+        btnNext.classList.add("hidden");
+        qStoryStrip.innerHTML = "";
+        qStoryStrip.classList.add("hidden");
+        qClockChoices.innerHTML = "";
+        qClockChoices.classList.add("hidden");
+
+        // Story banner for Part B
+        if (q.storyTitle) {
+          storyBanner.classList.remove("hidden");
+          storyAvatar.textContent = q.storyAvatar;
+          storyTitle.textContent = q.storyTitle;
+          storySub.textContent = q.storySub;
+        } else {
+          storyBanner.classList.add("hidden");
+        }
+
+        const isWide = Boolean(q.wideLayout);
+        gameCard.classList.toggle("wide-story", isWide);
+        mainClockPanel.classList.toggle("hidden", isWide);
+        btnXrayInline.classList.toggle("hidden", !isWide);
+
+        qPrompt.textContent = q.prompt;
+
+        if (q.storyClocks && q.storyClocks.length > 0) {
+          qStoryStrip.classList.remove("hidden");
+          q.storyClocks.forEach((sc, idx) => {
+            const box = document.createElement("div");
+            box.className = "story-clock-item";
+            const svg = svgEl("svg", { viewBox: "0 0 300 300" });
+            const lbl = document.createElement("div");
+            lbl.className = "story-clock-label";
+            lbl.textContent = sc.label;
+            box.append(svg, lbl);
+            qStoryStrip.appendChild(box);
+
+            const mini = createClockWidget(svg, { interactive: false });
+            mini.setTime(sc.h, sc.m);
+            auxClocks.push(mini);
+
+            if (q.storyArrows && idx < q.storyClocks.length - 1) {
+              const ar = document.createElement("span");
+              ar.className = "story-arrow";
+              ar.textContent = "➡️";
+              qStoryStrip.appendChild(ar);
+            }
+          });
+          if (q.storyArrows && q.storyClocks.length === 1) {
+            const ar = document.createElement("span");
+            ar.className = "story-arrow";
+            ar.textContent = "➡️ ❓";
+            qStoryStrip.appendChild(ar);
+          }
+        }
+
+        if (q.mode === "set_clock" || q.mode === "set_clock_calc") {
+          qTypeBadge.className = q.isTrap ? "q-type-badge trap" : "q-type-badge set";
+          qTypeBadge.textContent = q.mode === "set_clock_calc" ? "🔥 推算＋動手撥鐘" : "🖐️ 精準撥鐘捕捉";
+          if (q.mode === "set_clock") {
+            qTargetBox.classList.remove("hidden");
+            qTargetDig.textContent = fmtDig(q.h, q.m);
+            qTargetZh.textContent = fmtZh(q.h, q.m);
+          } else {
+            qTargetBox.classList.add("hidden");
+          }
+          qOptions.classList.add("hidden");
+          qDialPanel.classList.remove("hidden");
+          clockDragHint.classList.remove("hidden");
+          btnSubmitDial.disabled = false;
+          gameClock.setTime(q.startH || (q.h === 12 ? 3 : 12), q.startM || 0);
+          gameClock.setInteractive(true);
+        } else if (q.mode === "clock_choice") {
+          qTargetBox.classList.add("hidden");
+          qDialPanel.classList.add("hidden");
+          clockDragHint.classList.add("hidden");
+          qOptions.classList.add("hidden");
+          qClockChoices.classList.remove("hidden");
+          qTypeBadge.className = q.isTrap ? "q-type-badge trap" : "q-type-badge story";
+          qTypeBadge.textContent = "☑️ 選出正確的鐘面打 ✓";
+
+          q.clockOptions.forEach((opt, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "clock-choice-btn";
+            const svg = svgEl("svg", { viewBox: "0 0 300 300" });
+            const cap = document.createElement("span");
+            cap.className = "clock-choice-cap";
+            cap.textContent = `（  ） 鐘面 ${idx + 1}`;
+            btn.append(svg, cap);
+            qClockChoices.appendChild(btn);
+
+            const mini = createClockWidget(svg, { interactive: false });
+            mini.setTime(opt.h, opt.m);
+            auxClocks.push(mini);
+
+            btn.addEventListener("click", () => handleClockChoice(btn, cap, opt, q));
+          });
+        } else {
+          qTargetBox.classList.add("hidden");
+          qDialPanel.classList.add("hidden");
+          clockDragHint.classList.add("hidden");
+          qOptions.classList.remove("hidden");
+
+          qTypeBadge.className = q.isTrap ? "q-type-badge trap" : "q-type-badge story";
+          qTypeBadge.textContent = q.mode === "story_choice" ? "📖 連貫故事計算" : q.mode === "elapsed_choice" ? "⚡ 時間推算" : "👀 進階看鐘選答";
+
+          if (!isWide) {
+            gameClock.setTime(q.h, q.m);
+            gameClock.setInteractive(false);
+          }
+
+          qOptions.innerHTML = "";
+          q.options.forEach((opt) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-btn";
+            const m = document.createElement("span"); m.className = "opt-main"; m.textContent = opt.main;
+            const s = document.createElement("span"); s.className = "opt-sub"; s.textContent = opt.sub;
+            btn.append(m, s);
+            btn.addEventListener("click", () => handleOption(btn, opt, q));
+            qOptions.appendChild(btn);
+          });
+        }
+      }
+
+      function markWrong(q) {
+        if (!state.hadWrong) {
+          state.hadWrong = true;
+          state.combo = 0;
+          hudCombo.textContent = "🔥 連擊 0";
+          state.mistakes.push(q);
+        }
+      }
+
+      function markSolved(q, msg) {
+        state.solved = true;
+        stopTimer();
+        playSuccess();
+        let speedBonus = 0;
+        if (!state.hadWrong) {
+          state.firstTryCorrect += 1;
+          state.combo += 1;
+          if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+          speedBonus = state.timerSec > 0 ? 5 : 0;
+          state.score += 10 + Math.min(state.combo * 2, 10) + speedBonus;
+        } else {
+          state.score += 5;
+        }
+        hudScore.textContent = `⭐ ${state.score} 分`;
+        hudCombo.textContent = `🔥 連擊 ${state.combo}`;
+        hudProgressFill.style.width = `${((state.index + 1) / state.questions.length) * 100}%`;
+
+        feedbackBox.className = "feedback-box ok pop-anim";
+        feedbackBox.textContent = (speedBonus > 0 ? "⚡ 極速加分 +5！" : "") + msg;
+        btnNext.textContent = state.index === state.questions.length - 1 ? "查看神獸收服結果 🏆" : "下一題 ➡️";
+        btnNext.classList.remove("hidden");
+        gameClock.setInteractive(false);
+        btnSubmitDial.disabled = true;
+      }
+
+      function handleOption(btn, opt, q) {
+        if (state.solved) return;
+        if (opt.isCorrect) {
+          btn.classList.add("correct");
+          qOptions.querySelectorAll("button").forEach(b => { b.disabled = true; });
+          markSolved(q, `🎉 ${state.hadWrong ? "修正成功！" : "答對了！"}${q.explanation}`);
+        } else {
+          btn.classList.add("wrong");
+          btn.disabled = true;
+          playWrong();
+          markWrong(q);
+          setXray(true);
+          feedbackBox.className = "feedback-box err pop-anim";
+          feedbackBox.textContent = "💡 差一點點！已自動打開「透視輔助鏡」，觀察紅色時針扇形與外圈分鐘數字再試一次！";
+        }
+      }
+
+      function handleClockChoice(btn, cap, opt, q) {
+        if (state.solved) return;
+        if (opt.isCorrect) {
+          btn.classList.add("correct");
+          cap.textContent = `（ ✓ ） ${fmtZh(opt.h, opt.m)}`;
+          qClockChoices.querySelectorAll("button").forEach(b => { b.disabled = true; });
+          markSolved(q, `🎉 ${state.hadWrong ? "修正成功！" : "答對了！"}${q.explanation}`);
+        } else {
+          btn.classList.add("wrong");
+          cap.textContent = `（ ✕ ） 這是 ${fmtZh(opt.h, opt.m)}`;
+          btn.disabled = true;
+          playWrong();
+          markWrong(q);
+          setXray(true);
+          feedbackBox.className = "feedback-box err pop-anim";
+          feedbackBox.textContent = "💡 這個鐘面不太對喔！透視輔助鏡已開啟，看清楚紅色扇形再挑一個！";
+        }
+      }
+
+      function handleDialSubmit() {
+        if (state.solved) return;
+        const q = state.questions[state.index];
+        const cur = fromTotal(gameClock.getTotalMinutes());
+        if (cur.hour === q.h && cur.minute === q.m) {
+          markSolved(q, `🔴 精靈球命中！這就是 ${fmtZh(q.h, q.m)}！${q.explanation}`);
+        } else {
+          playWrong();
+          markWrong(q);
+          setXray(true);
+          feedbackBox.className = "feedback-box err pop-anim";
+          feedbackBox.textContent = `💡 你目前撥的是「${fmtZh(cur.hour, cur.minute)}」，再檢查一次題目並利用透視輔助鏡微調看看！`;
+        }
+      }
+
+      function finishGame() {
+        playFanfare();
+        const total = state.questions.length;
+        const acc = total > 0 ? Math.round((state.firstTryCorrect / total) * 100) : 0;
+
+        // Unlock caught legendaries if accuracy >= 60%
+        const newlyCaught = [];
+        if (acc >= 60) {
+          const playedIds = [...new Set(state.questions.map(q => q.chapterId))];
+          playedIds.forEach((cid) => {
+            if (!saved.caught.includes(cid)) {
+              saved.caught.push(cid);
+              const ch = CHAPTERS.find(c => c.id === cid);
+              if (ch) newlyCaught.push(`${ch.emoji} ${ch.pokemon}`);
+            }
+          });
+        }
+        if (state.score > saved.bestScore) saved.bestScore = state.score;
+        persist();
+
+        resTrophy.textContent = acc >= 90 ? "👑" : acc >= 70 ? "🏆" : "⭐";
+        resTitle.textContent = acc >= 90 ? "神獸級時空大師！" : acc >= 70 ? "挑戰成功！表現超棒！" : "冒險完成！再多練一次更熟練！";
+        resSubtitle.textContent = `${state.scopeLabel}・共完成 ${total} 題`;
+        resCatchMsg.textContent = newlyCaught.length > 0
+          ? `🎉 恭喜收服新神獸：${newlyCaught.join("、")}！`
+          : acc >= 60 ? "✨ 本次關卡的神獸已在你的圖鑑中囉！" : "💪 一次答對率達 60% 以上即可收服傳說神獸！";
+
+        resScore.textContent = String(state.score);
+        resAccuracy.textContent = `${acc}%`;
+        resCombo.textContent = String(state.maxCombo);
+        resTotal.textContent = String(total);
+
+        if (state.mistakes.length > 0) {
+          resMistakesWrap.classList.remove("hidden");
+          btnRetryMistakes.classList.remove("hidden");
+          resMistakesList.innerHTML = "";
+          state.mistakes.forEach((mQ, i) => {
+            const item = document.createElement("div");
+            item.className = "mistake-item";
+            const l = document.createElement("span"); l.textContent = `${i + 1}. ${mQ.prompt}`;
+            const r = document.createElement("strong"); r.style.color = "#BE123C"; r.textContent = `正解：${mQ.answerText}`;
+            item.append(l, r);
+            resMistakesList.appendChild(item);
+          });
+        } else {
+          resMistakesWrap.classList.add("hidden");
+          btnRetryMistakes.classList.add("hidden");
+        }
+        showView("result");
+      }
+
+      /* ========================
+         Event Wiring
+         ======================== */
+      document.getElementById("btn-run-all").addEventListener("click", () => { playClick(); startChallenge("ALL", "完整 50 題神獸大冒險"); });
+      document.getElementById("btn-run-partA").addEventListener("click", () => { playClick(); startChallenge("PART_A", "前半段 20 題進階讀時與撥鐘"); });
+      document.getElementById("btn-run-partB").addEventListener("click", () => { playClick(); startChallenge("PART_B", "後半段 30 題神獸連貫故事"); });
+
+      btnS2Home.addEventListener("click", () => { playClick(); showView("home"); });
+      btnBgm.addEventListener("click", () => {
+        bgmEnabled = !bgmEnabled;
+        btnBgm.setAttribute("aria-pressed", String(bgmEnabled));
+        btnBgm.textContent = bgmEnabled ? "🎵 配樂開" : "🎵 配樂關";
+        if (bgmEnabled) { playClick(); if (state.view === "game") startBgm(); }
+        else stopBgm();
+      });
+      btnSound.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        btnSound.setAttribute("aria-pressed", String(soundEnabled));
+        btnSound.textContent = soundEnabled ? "🔊 音效開" : "🔇 靜音";
+        if (soundEnabled) playClick();
+      });
+
+      btnXray.addEventListener("click", () => setXray(!state.xray));
+      btnXrayInline.addEventListener("click", () => setXray(!state.xray));
+
+      qDialPanel.querySelectorAll("[data-delta]").forEach((b) => {
+        b.addEventListener("click", () => {
+          if (state.solved) return;
+          unlockAudio();
+          gameClock.setTotalMinutes(gameClock.getTotalMinutes() + Number(b.getAttribute("data-delta")));
+          playTick();
+        });
+      });
+
+      btnSubmitDial.addEventListener("click", handleDialSubmit);
+      btnNext.addEventListener("click", () => {
+        playClick();
+        if (state.index < state.questions.length - 1) {
+          state.index += 1;
+          renderQuestion();
+        } else {
+          finishGame();
+        }
+      });
+
+      btnRetryMistakes.addEventListener("click", () => {
+        playClick();
+        if (state.mistakes.length > 0) startChallenge(state.scope, "錯題特訓挑戰", state.mistakes);
+      });
+      document.getElementById("btn-play-again").addEventListener("click", () => {
+        playClick();
+        startChallenge(state.scope, state.scopeLabel);
+      });
+      document.getElementById("btn-result-home").addEventListener("click", () => {
+        playClick();
+        showView("home");
+      });
+
+      renderMenu();
+    })();
+  </script>
+</body>
+</html>

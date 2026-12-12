@@ -1,0 +1,2940 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小小時間探險家｜國小二年級時鐘互動遊戲</title>
+  <style>
+    :root {
+      --bg: #FFFBF0;
+      --surface: #FFFFFF;
+      --surface-soft: #FEF3C7;
+      --border: #FDE68A;
+      --border-strong: #E2E8F0;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --hour-color: #E11D48;
+      --hour-soft: rgba(225, 29, 72, 0.14);
+      --min-color: #0284C7;
+      --min-soft: rgba(2, 132, 199, 0.14);
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --green: #10B981;
+      --green-dark: #059669;
+      --green-soft: #ECFDF5;
+      --red-soft: #FFF1F2;
+      --purple: #7C3AED;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 25px -5px rgba(30, 41, 59, 0.08), 0 4px 10px -6px rgba(30, 41, 59, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--min-color);
+      outline-offset: 2px;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px 32px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Top Navigation */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand > div:last-child {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 560px) {
+      .topbar {
+        flex-wrap: wrap;
+        padding: 10px 12px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .icon-btn {
+        padding: 6px 10px;
+        min-height: 36px;
+        font-size: 0.82rem;
+      }
+      .card {
+        padding: 14px;
+      }
+      .clock-wrap {
+        max-width: 240px;
+      }
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-strong);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .icon-btn:hover {
+      background: #FEF3C7;
+      border-color: var(--amber);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border-color: #FCD34D;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-actions {
+        justify-content: center;
+      }
+    }
+
+    .hero h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 3vw, 1.85rem);
+      font-weight: 900;
+      color: #92400E;
+    }
+
+    .hero p {
+      margin: 0 0 16px;
+      color: #78350F;
+      font-size: 0.98rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #F59E0B, #D97706);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 1.02rem;
+      box-shadow: 0 4px 0 #B45309;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      color: var(--text);
+      border: 2px solid #CBD5E1;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .btn-secondary:hover {
+      background: #F8FAFC;
+      border-color: var(--min-color);
+      color: var(--min-color);
+    }
+
+    .btn-success {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #10B981, #059669);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 1.02rem;
+      box-shadow: 0 4px 0 #047857;
+    }
+
+    .btn-success:hover {
+      filter: brightness(1.05);
+    }
+
+    .legend-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-hour { background: var(--hour-color); }
+    .dot-min { background: var(--min-color); }
+
+    /* Stage Grid */
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .stage-card {
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .stage-card:hover {
+      border-color: var(--amber);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stage-badge {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .stage-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .stage-tag.cleared {
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .stage-name {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .stage-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Game View */
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .hud-chip.stage {
+      background: #FEF3C7;
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+
+    .hud-chip.combo {
+      background: #EDE9FE;
+      border-color: #C4B5FD;
+      color: #5B21B6;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #F59E0B, #10B981);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Clock Panel */
+    .clock-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .clock-wrap {
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .clock-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 8px 14px rgba(30, 41, 59, 0.1));
+    }
+
+    .clock-hand-hit {
+      cursor: grab;
+    }
+
+    .clock-hand-hit:active {
+      cursor: grabbing;
+    }
+
+    .clock-tools {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      min-height: 40px;
+      border-radius: 999px;
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .toggle-pill[aria-pressed="true"] {
+      background: #E0F2FE;
+      border-color: var(--min-color);
+      color: #0369A1;
+    }
+
+    /* Question Panel */
+    .question-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .q-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      background: #E0F2FE;
+      color: #0369A1;
+    }
+
+    .q-type-badge.trap {
+      background: #FFE4E6;
+      color: #BE123C;
+    }
+
+    .q-type-badge.set {
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .q-type-badge.elapsed {
+      background: #EDE9FE;
+      color: #6D28D9;
+    }
+
+    .q-prompt {
+      font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+      font-weight: 900;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .target-digital {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      background: #0F172A;
+      color: #38BDF8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      align-self: flex-start;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .target-digital .zh-time {
+      font-family: inherit;
+      font-size: 1.1rem;
+      letter-spacing: 0;
+      color: #FDE68A;
+      border-left: 2px solid #334155;
+      padding-left: 12px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 440px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 14px 12px;
+      min-height: 74px;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      border: 2.5px solid #CBD5E1;
+      box-shadow: 0 3px 0 #CBD5E1;
+      text-align: center;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--amber);
+      background: #FFFBEB;
+      transform: translateY(-1px);
+    }
+
+    .option-btn .opt-main {
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .option-btn .opt-sub {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .option-btn.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      box-shadow: 0 3px 0 var(--green-dark);
+      color: #065F46;
+    }
+
+    .option-btn.wrong {
+      background: var(--red-soft);
+      border-color: var(--hour-color);
+      box-shadow: 0 3px 0 #BE123C;
+      color: #9F1239;
+    }
+
+    /* Dial controls for set_clock & sandbox */
+    .dial-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #F8FAFC;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .dial-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dial-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      min-width: 72px;
+    }
+
+    .dial-btn {
+      padding: 8px 12px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .dial-btn:hover {
+      background: #FEF3C7;
+      border-color: var(--amber);
+    }
+
+    .dial-btn.hour-accent {
+      border-color: rgba(225, 29, 72, 0.35);
+      color: var(--hour-color);
+    }
+
+    .dial-btn.min-accent {
+      border-color: rgba(2, 132, 199, 0.35);
+      color: var(--min-color);
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .feedback-box.ok {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #065F46;
+    }
+
+    .feedback-box.err {
+      background: var(--red-soft);
+      border-color: #FDA4AF;
+      color: #9F1239;
+    }
+
+    .feedback-box.info {
+      background: #EFF6FF;
+      border-color: #93C5FD;
+      color: #1E40AF;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Sandbox View */
+    .sandbox-readout {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .digital-display-lg {
+      background: #0F172A;
+      color: #38BDF8;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 2.6rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .zh-display-lg {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--text);
+      background: #FEF3C7;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Result Summary */
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: #F8FAFC;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--amber-dark);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .mistake-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .mistake-item {
+      background: #FFF1F2;
+      border: 1.5px solid #FECDD3;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Native Dialog */
+    dialog {
+      width: min(560px, calc(100vw - 28px));
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1.5px solid var(--border-strong);
+      background: #FFFBEB;
+    }
+
+    .dialog-head h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    .dialog-body {
+      padding: 18px 20px;
+      font-size: 0.94rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dialog-body ul {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dialog-foot {
+      padding: 12px 20px 18px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    .pop-anim {
+      animation: pop 0.25s ease;
+    }
+
+    /* Storyboard & Clock-Face Choice (Stage 6) */
+    .story-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      background: #FFFBEB;
+      border: 2px dashed #FCD34D;
+      border-radius: var(--radius-md);
+      margin-bottom: 4px;
+    }
+
+    .story-clock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: #FFFFFF;
+      border: 1.5px solid #E2E8F0;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      min-width: 112px;
+    }
+
+    .story-clock-item svg {
+      width: 96px;
+      height: 96px;
+      display: block;
+    }
+
+    .story-clock-label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .story-arrow {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--amber-dark);
+    }
+
+    .clock-choices-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .clock-choices-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .clock-choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 8px;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      border: 2.5px solid #CBD5E1;
+      box-shadow: 0 3px 0 #CBD5E1;
+    }
+
+    .clock-choice-btn:hover:not(:disabled) {
+      border-color: var(--amber);
+      background: #FFFBEB;
+      transform: translateY(-2px);
+    }
+
+    .clock-choice-btn svg {
+      width: 124px;
+      height: 124px;
+      display: block;
+    }
+
+    .clock-choice-cap {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--text-muted);
+    }
+
+    .clock-choice-btn.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      box-shadow: 0 3px 0 var(--green-dark);
+    }
+
+    .clock-choice-btn.correct .clock-choice-cap {
+      color: #065F46;
+    }
+
+    .clock-choice-btn.wrong {
+      background: var(--red-soft);
+      border-color: var(--hour-color);
+      box-shadow: 0 3px 0 #BE123C;
+    }
+
+    .clock-choice-btn.wrong .clock-choice-cap {
+      color: #9F1239;
+    }
+
+    .game-grid.wide-story {
+      grid-template-columns: 1fr;
+    }
+
+    .btn-story {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #EC4899, #DB2777);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 4px 0 #9D174D;
+    }
+
+    .btn-story:hover {
+      filter: brightness(1.06);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🕒</div>
+        <div>
+          <h1 class="brand-title">小小時間探險家</h1>
+          <p class="brand-sub">國小二年級・幾時幾分互動遊戲（108課綱）</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a id="btn-portal" href="index.html" class="icon-btn" style="text-decoration:none;" aria-label="回到總首頁">🧭 總首頁</a>
+        <button id="btn-home" class="icon-btn hidden" type="button" aria-label="回到第一階段首頁">🏠 關卡</button>
+        <button id="btn-bgm" class="icon-btn" type="button" aria-pressed="true" aria-label="切換背景音樂">🎵 配樂開</button>
+        <button id="btn-sound" class="icon-btn" type="button" aria-pressed="true" aria-label="切換音效">🔊 音效開</button>
+        <button id="btn-guide" class="icon-btn" type="button" aria-label="開啟玩法與教學說明">📖 玩法</button>
+      </div>
+    </header>
+
+    <!-- View: Home -->
+    <main id="view-home">
+      <section class="card hero">
+        <div>
+          <h2>準備好挑戰 42 題時鐘大冒險了嗎？</h2>
+          <p>專為小二設計：30 題基礎關卡＋12 題寶可夢＆吉伊卡哇故事計算應用題，還能直接動手撥時鐘！</p>
+          <div class="hero-actions">
+            <button id="btn-start-full" class="btn-primary" type="button">🚀 完整 42 題大冒險</button>
+            <button id="btn-start-story" class="btn-story" type="button">⚡ 寶可夢＆吉伊卡哇 12 題應用關</button>
+            <button id="btn-open-sandbox" class="btn-secondary" type="button">🖐️ 自由撥鐘教具模式</button>
+          </div>
+          <div class="legend-pills">
+            <span class="pill"><span class="dot dot-hour"></span>紅色短針＝時針（看幾點）</span>
+            <span class="pill"><span class="dot dot-min"></span>藍色長針＝分針（看幾分）</span>
+          </div>
+        </div>
+        <div style="width: 170px; margin: 0 auto;" aria-hidden="true">
+          <svg id="hero-clock-svg" class="clock-svg" viewBox="0 0 300 300"></svg>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top: 16px;">
+        <div class="section-title">
+          <span>🎯 自由選關練習（每次題目隨機不重複）</span>
+          <span id="home-record" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700;"></span>
+        </div>
+        <div id="stage-grid" class="stage-grid"></div>
+      </section>
+    </main>
+
+    <!-- View: Game -->
+    <section id="view-game" class="hidden" aria-live="polite">
+      <div class="hud">
+        <div class="hud-group">
+          <span id="hud-stage" class="hud-chip stage">第 1 關</span>
+          <span id="hud-progress-text" class="hud-chip">第 1 / 30 題</span>
+        </div>
+        <div class="hud-group">
+          <span id="hud-score" class="hud-chip">⭐ 0 分</span>
+          <span id="hud-combo" class="hud-chip combo">🔥 連擊 0</span>
+        </div>
+        <div class="progress-track" aria-label="答題進度">
+          <div id="hud-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="game-card" class="card game-grid" style="margin-top: 14px;">
+        <!-- Left: Interactive SVG Clock -->
+        <div id="main-clock-panel" class="clock-panel">
+          <div id="game-clock-wrap" class="clock-wrap">
+            <svg id="game-clock-svg" class="clock-svg" viewBox="0 0 300 300" role="img" aria-label="互動時鐘"></svg>
+          </div>
+          <div class="clock-tools">
+            <button id="btn-xray" class="toggle-pill" type="button" aria-pressed="false">🔍 透視輔助鏡：關</button>
+          </div>
+          <p id="clock-drag-hint" class="hidden" style="margin: 0; font-size: 0.85rem; color: var(--min-color); font-weight: 800; text-align: center;">
+            👆 用手指或滑鼠拖曳藍色長針或紅色短針來撥時間！
+          </p>
+        </div>
+
+        <!-- Right: Question & Controls -->
+        <div class="question-panel">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+            <span id="q-type-badge" class="q-type-badge">看鐘選答</span>
+            <button id="btn-xray-inline" class="toggle-pill hidden" type="button" aria-pressed="false">🔍 透視輔助鏡：關</button>
+          </div>
+          <div id="q-story-strip" class="story-strip hidden"></div>
+          <h2 id="q-prompt" class="q-prompt">現在鐘面是幾時幾分？</h2>
+
+          <div id="q-target-box" class="target-digital hidden">
+            <span id="q-target-dig">06:48</span>
+            <span id="q-target-zh" class="zh-time">6 時 48 分</span>
+          </div>
+
+          <!-- Multiple choice options -->
+          <div id="q-options" class="options-grid"></div>
+          <!-- Clickable SVG clock-face options -->
+          <div id="q-clock-choices" class="clock-choices-grid hidden"></div>
+
+          <!-- Set-clock controls -->
+          <div id="q-dial-panel" class="dial-controls hidden">
+            <div class="dial-row">
+              <span class="dial-label" style="color: var(--hour-color);">🔴 調時針</span>
+              <button class="dial-btn hour-accent" type="button" data-delta="-60">-1 小時</button>
+              <button class="dial-btn hour-accent" type="button" data-delta="60">+1 小時</button>
+            </div>
+            <div class="dial-row">
+              <span class="dial-label" style="color: var(--min-color);">🔵 調分針</span>
+              <button class="dial-btn min-accent" type="button" data-delta="-5">-5 分</button>
+              <button class="dial-btn min-accent" type="button" data-delta="-1">-1 分</button>
+              <button class="dial-btn min-accent" type="button" data-delta="1">+1 分</button>
+              <button class="dial-btn min-accent" type="button" data-delta="5">+5 分</button>
+            </div>
+            <div class="action-row" style="margin-top: 4px;">
+              <button id="btn-submit-dial" class="btn-primary" type="button">✅ 撥好了，交卷檢查！</button>
+            </div>
+          </div>
+
+          <!-- Feedback & Scaffolding -->
+          <div id="feedback-box" class="feedback-box hidden"></div>
+
+          <div class="action-row">
+            <button id="btn-next" class="btn-success hidden" type="button">下一題 ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Sandbox Clock -->
+    <section id="view-sandbox" class="hidden">
+      <div class="card game-grid">
+        <div class="clock-panel">
+          <div id="sandbox-clock-wrap" class="clock-wrap">
+            <svg id="sandbox-clock-svg" class="clock-svg" viewBox="0 0 300 300" role="img" aria-label="自由練習教具鐘"></svg>
+          </div>
+          <p style="margin: 0; font-size: 0.86rem; color: var(--text-muted); font-weight: 700; text-align: center;">
+            直接拖曳藍色長針（跨過 12 時針會自動連動）或紅色短針！
+          </p>
+        </div>
+
+        <div class="sandbox-readout">
+          <span class="q-type-badge set">🖐️ 自由撥鐘教具模式</span>
+          <div id="sb-digital" class="digital-display-lg">07:55</div>
+          <div id="sb-zh" class="zh-display-lg">7 時 55 分</div>
+
+          <div class="dial-controls">
+            <div class="dial-row">
+              <span class="dial-label" style="color: var(--hour-color);">🔴 時針</span>
+              <button class="dial-btn hour-accent" type="button" data-sb-delta="-60">-1 小時</button>
+              <button class="dial-btn hour-accent" type="button" data-sb-delta="60">+1 小時</button>
+            </div>
+            <div class="dial-row">
+              <span class="dial-label" style="color: var(--min-color);">🔵 分針</span>
+              <button class="dial-btn min-accent" type="button" data-sb-delta="-5">-5 分</button>
+              <button class="dial-btn min-accent" type="button" data-sb-delta="-1">-1 分</button>
+              <button class="dial-btn min-accent" type="button" data-sb-delta="1">+1 分</button>
+              <button class="dial-btn min-accent" type="button" data-sb-delta="5">+5 分</button>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-sb-xray" class="toggle-pill" type="button" aria-pressed="true">🔍 透視輔助鏡：開</button>
+            <button id="btn-sb-hide" class="toggle-pill" type="button" aria-pressed="false">🙈 隱藏數字（家長考考我）</button>
+            <button id="btn-sb-random" class="btn-secondary" type="button">🎲 隨機出個時間</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Result Summary -->
+    <section id="view-result" class="hidden">
+      <div class="card">
+        <div style="text-align: center;">
+          <div id="res-trophy" style="font-size: 3.4rem; line-height: 1.1;">🏆</div>
+          <h2 id="res-title" style="margin: 8px 0 4px; font-size: 1.6rem; font-weight: 900;">冒險完成！</h2>
+          <p id="res-subtitle" style="margin: 0; color: var(--text-muted); font-weight: 700;"></p>
+        </div>
+
+        <div class="summary-stats">
+          <div class="stat-box">
+            <div id="res-score" class="stat-val">0</div>
+            <div class="stat-label">總得分</div>
+          </div>
+          <div class="stat-box">
+            <div id="res-accuracy" class="stat-val">0%</div>
+            <div class="stat-label">一次答對率</div>
+          </div>
+          <div class="stat-box">
+            <div id="res-combo" class="stat-val">0</div>
+            <div class="stat-label">最高連擊</div>
+          </div>
+          <div class="stat-box">
+            <div id="res-total" class="stat-val">0</div>
+            <div class="stat-label">完成題數</div>
+          </div>
+        </div>
+
+        <div id="res-mistakes-wrap" class="hidden">
+          <h3 style="margin: 14px 0 6px; font-size: 1.05rem;">📝 錯題小本本（曾經答錯過的題目）</h3>
+          <div id="res-mistakes-list" class="mistake-list"></div>
+        </div>
+
+        <div class="action-row" style="justify-content: center; margin-top: 18px;">
+          <button id="btn-retry-mistakes" class="btn-primary hidden" type="button">🔁 只重練錯題</button>
+          <button id="btn-play-again" class="btn-success" type="button">✨ 再來一輪全新題目</button>
+          <button id="btn-result-home" class="btn-secondary" type="button">🏠 回到首頁</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Native Dialog: Guide & Teaching Tips -->
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-head">
+      <h3 id="guide-title">📖 玩法與小二時鐘重點說明</h3>
+      <button id="btn-close-guide-x" class="icon-btn" type="button" aria-label="關閉說明">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p style="margin: 0;"><strong>本遊戲依台灣 108 課綱（N-2-13）設計，共 6 大關卡、完整一輪 42 題：</strong></p>
+      <ul>
+        <li><strong>第 1 關（5 題）</strong>：整點與半點暖身，確認紅色短針（時）與藍色長針（分）。</li>
+        <li><strong>第 2 關（5 題）</strong>：五個一數大格關，練習分針指在 1～11 的 5 倍數。</li>
+        <li><strong>第 3 關（7 題）</strong>：精準幾點幾分，結合五個一數與一個一數。</li>
+        <li><strong>第 4 關（7 題）</strong>：<strong>45～59 分魔王陷阱關</strong>，專治「7:55 看成 8:55」的視覺迷思。</li>
+        <li><strong>第 5 關（6 題）</strong>：生活時間推移（過 30 分、過 1～2 小時、往前 1 小時與點數經過幾小時）。</li>
+        <li><strong>第 6 關（12 題）</strong>：<strong>寶可夢＆吉伊卡哇應用挑戰</strong>，仿月考應用題型（行程表推算、選出「幾點多」鐘面、搭車時間選鐘面、算分針走幾小格與倒推撥鐘）。</li>
+      </ul>
+      <p style="margin: 0; background: #EFF6FF; padding: 10px 12px; border-radius: 10px; color: #1E40AF;">
+        <strong>💡 透視輔助鏡：</strong>答錯時會自動開啟（也可隨時手動點開），鐘面會顯示外圈 5、10、15 分鐘數字，並把<strong>時針所屬區間塗上紅色扇形</strong>，讓孩子一眼看出短針還沒跨過下一個數字！
+      </p>
+    </div>
+    <div class="dialog-foot">
+      <button id="btn-close-guide" class="btn-primary" type="button">我知道了！</button>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ========================
+         Stage Definitions (Total = 30 Questions)
+         ======================== */
+      const STAGES = [
+        {
+          id: 1,
+          badge: "🌅",
+          name: "第 1 關｜整點與半點",
+          desc: "暖身認識短針與長針（5 題）",
+          count: 5
+        },
+        {
+          id: 2,
+          badge: "✋",
+          name: "第 2 關｜五個一數大格",
+          desc: "5、10、15…分針大格速讀（5 題）",
+          count: 5
+        },
+        {
+          id: 3,
+          badge: "🔎",
+          name: "第 3 關｜精準幾時幾分",
+          desc: "五個一數＋一個一數（7 題）",
+          count: 7
+        },
+        {
+          id: 4,
+          badge: "👹",
+          name: "第 4 關｜45–59分魔王關",
+          desc: "專攻 7:55 易看錯時針陷阱（7 題）",
+          count: 7
+        },
+        {
+          id: 5,
+          badge: "🕵️",
+          name: "第 5 關｜時間小偵探",
+          desc: "經過幾小時、過 30 分與往前推算（6 題）",
+          count: 6
+        },
+        {
+          id: 6,
+          badge: "⚡",
+          name: "第 6 關｜寶可夢＆吉伊卡哇應用題",
+          desc: "行程表、選鐘面、算幾小時與分針幾小格（12 題）",
+          count: 12
+        }
+      ];
+
+      /* ========================
+         Audio Engine (iOS-safe Web Audio API + 8-bit Adventure BGM)
+         ======================== */
+      let audioCtx = null;
+      let audioUnlocked = false;
+      let soundEnabled = true;
+      let bgmEnabled = true;
+      let bgmTimer = null;
+      let bgmStep = 0;
+      let bgmMode = "normal"; // "normal" | "tense"
+
+      // Upbeat cute adventure melody (frequencies in Hz, 0 = rest)
+      const MELODY_NORMAL = [
+        523.25, 0, 659.25, 783.99, 880.00, 783.99, 659.25, 523.25,
+        587.33, 659.25, 698.46, 0, 659.25, 587.33, 523.25, 0,
+        523.25, 659.25, 783.99, 1046.50, 987.77, 880.00, 783.99, 659.25,
+        698.46, 659.25, 587.33, 523.25, 587.33, 0, 523.25, 0
+      ];
+      const BASS_NORMAL = [
+        261.63, 261.63, 329.63, 329.63, 349.23, 349.23, 261.63, 261.63,
+        293.66, 293.66, 392.00, 392.00, 261.63, 392.00, 261.63, 196.00
+      ];
+
+      // Exciting fast-paced game/battle rhythm for Trap & Story Challenge stages
+      const MELODY_TENSE = [
+        659.25, 659.25, 0, 659.25, 0, 523.25, 659.25, 0,
+        783.99, 0, 0, 0, 392.00, 0, 0, 0,
+        523.25, 0, 392.00, 0, 329.63, 0, 440.00, 493.88,
+        466.16, 440.00, 392.00, 659.25, 783.99, 880.00, 698.46, 783.99
+      ];
+      const BASS_TENSE = [
+        164.81, 246.94, 164.81, 246.94, 196.00, 293.66, 196.00, 293.66,
+        174.61, 261.63, 174.61, 261.63, 196.00, 293.66, 246.94, 196.00
+      ];
+
+      function getOrCreateAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        return audioCtx;
+      }
+
+      function unlockAudio() {
+        const ctx = getOrCreateAudioCtx();
+        if (!ctx) return null;
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        if (!audioUnlocked) {
+          try {
+            const buf = ctx.createBuffer(1, 1, 22050);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctx.destination);
+            src.start(0);
+            audioUnlocked = true;
+          } catch (_) {}
+        }
+        return ctx;
+      }
+
+      // Unlock on very first touch/click anywhere (critical for iPhone/iPad Safari & Chrome)
+      ["pointerdown", "touchstart", "click"].forEach((evName) => {
+        document.addEventListener(evName, () => {
+          unlockAudio();
+          if (bgmEnabled && state && state.view === "game" && !bgmTimer) {
+            startBgm(bgmMode);
+          }
+        }, { passive: true });
+      });
+
+      function ensureAudio() {
+        if (!soundEnabled && !bgmEnabled) return null;
+        return unlockAudio();
+      }
+
+      function playTone(freq, duration, type = "sine", startOffset = 0, volume = 0.14) {
+        if (!soundEnabled) return;
+        const ctx = unlockAudio();
+        if (!ctx) return;
+        const playNow = () => {
+          const now = ctx.currentTime + startOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        };
+        if (ctx.state === "suspended") {
+          ctx.resume().then(playNow).catch(() => {});
+        } else {
+          playNow();
+        }
+      }
+
+      function playBgmNote(freq, duration, type, volume) {
+        if (!bgmEnabled || !freq) return;
+        const ctx = getOrCreateAudioCtx();
+        if (!ctx || ctx.state !== "running") return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
+
+      function startBgm(mode = "normal") {
+        stopBgm();
+        bgmMode = mode;
+        if (!bgmEnabled) return;
+        unlockAudio();
+        const stepMs = mode === "tense" ? 165 : 210;
+        bgmStep = 0;
+        bgmTimer = setInterval(() => {
+          if (!bgmEnabled || state.view !== "game") return;
+          const melody = bgmMode === "tense" ? MELODY_TENSE : MELODY_NORMAL;
+          const bass = bgmMode === "tense" ? BASS_TENSE : BASS_NORMAL;
+          const mFreq = melody[bgmStep % melody.length];
+          const bFreq = bass[Math.floor(bgmStep / 2) % bass.length];
+          if (mFreq) playBgmNote(mFreq, stepMs / 1000 * 0.85, "square", 0.032);
+          if (bgmStep % 2 === 0 && bFreq) playBgmNote(bFreq, stepMs / 1000 * 1.4, "triangle", 0.045);
+          bgmStep += 1;
+        }, stepMs);
+      }
+
+      function stopBgm() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function playClickSound() {
+        playTone(720, 0.045, "triangle", 0, 0.1);
+      }
+
+      function playSuccessSound() {
+        playTone(523.25, 0.12, "triangle", 0, 0.18);
+        playTone(659.25, 0.12, "triangle", 0.09, 0.18);
+        playTone(783.99, 0.22, "triangle", 0.18, 0.2);
+      }
+
+      function playWrongSound() {
+        playTone(260, 0.15, "sawtooth", 0, 0.09);
+        playTone(210, 0.22, "sawtooth", 0.12, 0.09);
+      }
+
+      function playTickSound() {
+        playTone(880, 0.035, "sine", 0, 0.08);
+      }
+
+      function playFanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          playTone(f, 0.22, "triangle", i * 0.11, 0.18);
+        });
+      }
+
+      /* ========================
+         Time Utilities
+         ======================== */
+      function normalizeTotalMinutes(total) {
+        return ((total % 720) + 720) % 720;
+      }
+
+      function toTotalMinutes(h, m) {
+        return normalizeTotalMinutes((h % 12) * 60 + m);
+      }
+
+      function fromTotalMinutes(total) {
+        const norm = normalizeTotalMinutes(total);
+        const hIdx = Math.floor(norm / 60);
+        const hour = hIdx === 0 ? 12 : hIdx;
+        const minute = norm % 60;
+        return { hour, minute };
+      }
+
+      function formatDigital(h, m) {
+        return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+      }
+
+      function formatZhTime(h, m) {
+        if (m === 0) return `${h} 時整`;
+        return `${h} 時 ${m} 分`;
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      /* ========================
+         SVG Clock Renderer & Dragger
+         ======================== */
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function polarToCartesian(cx, cy, r, angleDeg) {
+        const rad = ((angleDeg - 90) * Math.PI) / 180;
+        return {
+          x: cx + r * Math.cos(rad),
+          y: cy + r * Math.sin(rad)
+        };
+      }
+
+      function createClockWidget(svgElement, { interactive = false, onChange = null } = {}) {
+        svgElement.innerHTML = "";
+
+        // Outer rim & face
+        svgElement.appendChild(svgEl("circle", {
+          cx: 150, cy: 150, r: 142,
+          fill: "#FEF3C7", stroke: "#F59E0B", "stroke-width": 7
+        }));
+        svgElement.appendChild(svgEl("circle", {
+          cx: 150, cy: 150, r: 126,
+          fill: "#FFFFFF", stroke: "#FDE68A", "stroke-width": 2
+        }));
+
+        // Hour sector highlight (for X-ray helper)
+        const sectorPath = svgEl("path", {
+          d: "",
+          fill: "rgba(225, 29, 72, 0.16)",
+          stroke: "rgba(225, 29, 72, 0.45)",
+          "stroke-width": 1.5,
+          visibility: "hidden"
+        });
+        svgElement.appendChild(sectorPath);
+
+        // Minute helper ring group (5, 10, 15...60)
+        const minHelperGroup = svgEl("g", { visibility: "hidden" });
+        for (let i = 1; i <= 12; i++) {
+          const deg = i * 30;
+          const pos = polarToCartesian(150, 150, 134, deg);
+          const lbl = svgEl("text", {
+            x: pos.x,
+            y: pos.y + 4,
+            "text-anchor": "middle",
+            "font-size": "11",
+            "font-weight": "900",
+            fill: "#0284C7"
+          });
+          lbl.textContent = String(i * 5);
+          minHelperGroup.appendChild(lbl);
+        }
+        svgElement.appendChild(minHelperGroup);
+
+        // 60 tick marks
+        for (let i = 0; i < 60; i++) {
+          const isMajor = i % 5 === 0;
+          const deg = i * 6;
+          const p1 = polarToCartesian(150, 150, isMajor ? 110 : 116, deg);
+          const p2 = polarToCartesian(150, 150, 123, deg);
+          svgElement.appendChild(svgEl("line", {
+            x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
+            stroke: isMajor ? "#1E293B" : "#94A3B8",
+            "stroke-width": isMajor ? 3.2 : 1.5,
+            "stroke-linecap": "round"
+          }));
+        }
+
+        // Hour numbers 1..12
+        for (let h = 1; h <= 12; h++) {
+          const pos = polarToCartesian(150, 150, 93, h * 30);
+          const txt = svgEl("text", {
+            x: pos.x,
+            y: pos.y + 7,
+            "text-anchor": "middle",
+            "font-size": "21",
+            "font-weight": "900",
+            fill: "#1E293B"
+          });
+          txt.textContent = String(h);
+          svgElement.appendChild(txt);
+        }
+
+        // Hour hand group (short, coral red)
+        const hourGroup = svgEl("g");
+        hourGroup.appendChild(svgEl("line", {
+          x1: 150, y1: 158, x2: 150, y2: 84,
+          stroke: "#E11D48", "stroke-width": 10, "stroke-linecap": "round"
+        }));
+        const hourTip = svgEl("circle", {
+          cx: 150, cy: 84, r: 7, fill: "#E11D48", stroke: "#FFFFFF", "stroke-width": 2
+        });
+        hourGroup.appendChild(hourTip);
+        const hourHit = svgEl("line", {
+          x1: 150, y1: 150, x2: 150, y2: 76,
+          stroke: "transparent", "stroke-width": 28,
+          class: interactive ? "clock-hand-hit" : ""
+        });
+        hourGroup.appendChild(hourHit);
+        svgElement.appendChild(hourGroup);
+
+        // Minute hand group (long, sky blue)
+        const minGroup = svgEl("g");
+        minGroup.appendChild(svgEl("line", {
+          x1: 150, y1: 162, x2: 150, y2: 44,
+          stroke: "#0284C7", "stroke-width": 6.5, "stroke-linecap": "round"
+        }));
+        const minTip = svgEl("circle", {
+          cx: 150, cy: 44, r: 7.5, fill: "#0284C7", stroke: "#FFFFFF", "stroke-width": 2
+        });
+        minGroup.appendChild(minTip);
+        const minHit = svgEl("line", {
+          x1: 150, y1: 150, x2: 150, y2: 36,
+          stroke: "transparent", "stroke-width": 28,
+          class: interactive ? "clock-hand-hit" : ""
+        });
+        minGroup.appendChild(minHit);
+        svgElement.appendChild(minGroup);
+
+        // Center pin
+        svgElement.appendChild(svgEl("circle", {
+          cx: 150, cy: 150, r: 9, fill: "#1E293B", stroke: "#FFFFFF", "stroke-width": 2.5
+        }));
+
+        let currentTotal = 0;
+        let showXray = false;
+        let canDrag = interactive;
+        let draggingHand = null; // "minute" | "hour" | null
+
+        function render() {
+          const { hour, minute } = fromTotalMinutes(currentTotal);
+          const minAngle = minute * 6;
+          const hourAngle = currentTotal * 0.5;
+
+          hourGroup.setAttribute("transform", `rotate(${hourAngle} 150 150)`);
+          minGroup.setAttribute("transform", `rotate(${minAngle} 150 150)`);
+
+          // Update sector highlight for current hour
+          const startDeg = (hour % 12) * 30;
+          const endDeg = startDeg + 30;
+          const pStart = polarToCartesian(150, 150, 122, startDeg);
+          const pEnd = polarToCartesian(150, 150, 122, endDeg);
+          sectorPath.setAttribute(
+            "d",
+            `M 150 150 L ${pStart.x.toFixed(1)} ${pStart.y.toFixed(1)} A 122 122 0 0 1 ${pEnd.x.toFixed(1)} ${pEnd.y.toFixed(1)} Z`
+          );
+
+          sectorPath.setAttribute("visibility", showXray ? "visible" : "hidden");
+          minHelperGroup.setAttribute("visibility", showXray ? "visible" : "hidden");
+
+          hourHit.setAttribute("class", canDrag ? "clock-hand-hit" : "");
+          minHit.setAttribute("class", canDrag ? "clock-hand-hit" : "");
+          hourTip.setAttribute("r", canDrag ? "8" : "5");
+          minTip.setAttribute("r", canDrag ? "8.5" : "5");
+        }
+
+        function pointerAngle(evt) {
+          const rect = svgElement.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const dx = evt.clientX - cx;
+          const dy = evt.clientY - cy;
+          let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+          if (deg < 0) deg += 360;
+          return deg;
+        }
+
+        function handleDragMove(evt) {
+          if (!draggingHand || !canDrag) return;
+          const deg = pointerAngle(evt);
+          const prev = currentTotal;
+
+          if (draggingHand === "minute") {
+            const prevMin = prev % 60;
+            const newMin = Math.round(deg / 6) % 60;
+            let delta = newMin - prevMin;
+            if (delta > 30) delta -= 60;
+            if (delta < -30) delta += 60;
+            if (delta !== 0) {
+              currentTotal = normalizeTotalMinutes(prev + delta);
+              render();
+              playTickSound();
+              if (onChange) onChange(currentTotal);
+            }
+          } else if (draggingHand === "hour") {
+            const curMin = prev % 60;
+            const newHourIdx = Math.floor(((deg + 15) % 360) / 30);
+            const nextTotal = normalizeTotalMinutes(newHourIdx * 60 + curMin);
+            if (nextTotal !== prev) {
+              currentTotal = nextTotal;
+              render();
+              playTickSound();
+              if (onChange) onChange(currentTotal);
+            }
+          }
+        }
+
+        svgElement.addEventListener("pointerdown", (evt) => {
+          if (!canDrag) return;
+          ensureAudio();
+          if (evt.target === hourHit || evt.target === hourTip) {
+            draggingHand = "hour";
+          } else if (evt.target === minHit || evt.target === minTip) {
+            draggingHand = "minute";
+          } else {
+            // Clicking anywhere on face snaps minute hand toward pointer smoothly
+            draggingHand = "minute";
+          }
+          try { svgElement.setPointerCapture(evt.pointerId); } catch (_) {}
+          handleDragMove(evt);
+        });
+
+        svgElement.addEventListener("pointermove", handleDragMove);
+
+        const endDrag = (evt) => {
+          if (!draggingHand) return;
+          draggingHand = null;
+          try { svgElement.releasePointerCapture(evt.pointerId); } catch (_) {}
+        };
+        svgElement.addEventListener("pointerup", endDrag);
+        svgElement.addEventListener("pointercancel", endDrag);
+
+        return {
+          setTime(h, m) {
+            currentTotal = toTotalMinutes(h, m);
+            render();
+          },
+          setTotalMinutes(total) {
+            currentTotal = normalizeTotalMinutes(total);
+            render();
+          },
+          getTotalMinutes() {
+            return currentTotal;
+          },
+          setXray(flag) {
+            showXray = Boolean(flag);
+            render();
+          },
+          setInteractive(flag) {
+            canDrag = Boolean(flag);
+            render();
+          }
+        };
+      }
+
+      /* ========================
+         Question Generator (Dynamic, 30 Questions per Full Run)
+         ======================== */
+      function buildDistractors(h, m, stageId) {
+        const correctKey = `${h}:${m}`;
+        const pool = [];
+        const addOpt = (oh, om) => {
+          const normH = ((oh - 1 + 12) % 12) + 1;
+          const normM = ((om % 60) + 60) % 60;
+          const key = `${normH}:${normM}`;
+          if (key !== correctKey && !pool.some(p => p.key === key)) {
+            pool.push({ h: normH, m: normM, key });
+          }
+        };
+
+        // Targeted Grade-2 misconception distractors!
+        if (m >= 45) {
+          addOpt(h + 1, m); // Classic "7:55 read as 8:55"
+          addOpt(h + 1, m - 5);
+        }
+        if (m === 0) {
+          addOpt(h + 1, 0);
+          addOpt(h - 1, 0);
+          addOpt(h, 30);
+        } else if (m === 30) {
+          addOpt(h + 1, 30);
+          addOpt(h, 0);
+          addOpt(6, h * 5 % 60); // Swapped hands
+        } else {
+          // Swapped / misread minute number as literal digit
+          if (m % 5 === 0) {
+            const digit = m / 5;
+            if (digit >= 1 && digit <= 12) {
+              addOpt(digit, (h % 12) * 5); // Swapped hour/minute
+              addOpt(h, digit); // Read "4" as 4 min instead of 20 min
+            }
+          }
+          addOpt(h, m + 5);
+          addOpt(h, m - 5);
+          addOpt(h + 1, m);
+          addOpt(h, m + 1);
+          addOpt(h, m - 1);
+        }
+
+        // Fallback random options if needed
+        let guard = 0;
+        while (pool.length < 3 && guard < 40) {
+          guard++;
+          const rh = randInt(1, 12);
+          const rm = stageId === 1 ? (Math.random() < 0.5 ? 0 : 30)
+            : stageId === 2 ? randInt(1, 11) * 5
+            : randInt(1, 59);
+          addOpt(rh, rm);
+        }
+
+        const chosen = pool.slice(0, 3);
+        const options = shuffle([
+          { h, m, isCorrect: true, main: formatZhTime(h, m), sub: formatDigital(h, m) },
+          ...chosen.map(c => ({ h: c.h, m: c.m, isCorrect: false, main: formatZhTime(c.h, c.m), sub: formatDigital(c.h, c.m) }))
+        ]);
+        return options;
+      }
+
+      function buildExplanation(h, m) {
+        const nextH = (h % 12) + 1;
+        if (m === 0) {
+          return `紅色短針指著 ${h}，藍色長針指著 12，所以是 ${h} 時整！`;
+        }
+        const bigSteps = Math.floor(m / 5);
+        const smallSteps = m % 5;
+        let minText = "";
+        if (smallSteps === 0) {
+          minText = `藍色長針指著 ${bigSteps}，五個一數是 ${m} 分`;
+        } else if (bigSteps === 0) {
+          minText = `藍色長針從 12 走了 ${smallSteps} 小格，是 ${m} 分`;
+        } else {
+          minText = `藍色長針先五個一數到 ${bigSteps * 5}，再多數 ${smallSteps} 小格，是 ${m} 分`;
+        }
+        const hourWarn = m >= 45
+          ? `紅色短針雖然很靠近 ${nextH}，但還沒跨過 ${nextH}（還在紅色扇形裡），所以是 ${h} 時！`
+          : `紅色短針走過了 ${h}、還沒到 ${nextH}，所以是 ${h} 時。`;
+        return `${hourWarn}${minText}，合起來就是 ${h} 時 ${m} 分！`;
+      }
+
+      function generateStageQuestions(stageId) {
+        const questions = [];
+        const usedKeys = new Set();
+
+        const pickUniqueTime = (genFn) => {
+          for (let i = 0; i < 60; i++) {
+            const t = genFn();
+            const k = `${t.h}:${t.m}`;
+            if (!usedKeys.has(k)) {
+              usedKeys.add(k);
+              return t;
+            }
+          }
+          return genFn();
+        };
+
+        if (stageId === 1) {
+          // 5 questions: 3 read_choice, 2 set_clock (00 and 30)
+          const types = ["read_choice", "read_choice", "set_clock", "read_choice", "set_clock"];
+          types.forEach((mode, idx) => {
+            const { h, m } = pickUniqueTime(() => ({
+              h: randInt(1, 12),
+              m: idx % 2 === 0 ? 0 : 30
+            }));
+            questions.push({
+              stageId,
+              mode,
+              h, m,
+              prompt: mode === "set_clock"
+                ? `請動手撥出「${formatZhTime(h, m)}」：`
+                : "看一看鐘面，現在是幾時幾分？",
+              options: mode === "read_choice" ? buildDistractors(h, m, stageId) : null,
+              explanation: buildExplanation(h, m)
+            });
+          });
+        } else if (stageId === 2) {
+          // 5 questions: multiples of 5 (5..55, excluding 30 occasionally)
+          const types = ["read_choice", "set_clock", "read_choice", "read_choice", "set_clock"];
+          const fivePool = [5, 10, 15, 20, 25, 35, 40, 45, 50, 55];
+          types.forEach((mode) => {
+            const { h, m } = pickUniqueTime(() => ({
+              h: randInt(1, 12),
+              m: fivePool[randInt(0, fivePool.length - 1)]
+            }));
+            questions.push({
+              stageId,
+              mode,
+              h, m,
+              prompt: mode === "set_clock"
+                ? `用五個一數的方法，撥出「${formatZhTime(h, m)}」：`
+                : "長針指在大格上，用五個一數讀出現在是幾時幾分？",
+              options: mode === "read_choice" ? buildDistractors(h, m, stageId) : null,
+              explanation: buildExplanation(h, m)
+            });
+          });
+        } else if (stageId === 3) {
+          // 7 questions: arbitrary minutes 1..44 (non-multiples of 5 prioritized)
+          const types = ["read_choice", "read_choice", "set_clock", "read_choice", "set_clock", "read_choice", "set_clock"];
+          types.forEach((mode) => {
+            const { h, m } = pickUniqueTime(() => {
+              let mm = randInt(2, 44);
+              if (mm % 5 === 0) mm += 1;
+              return { h: randInt(1, 12), m: mm };
+            });
+            questions.push({
+              stageId,
+              mode,
+              h, m,
+              prompt: mode === "set_clock"
+                ? `請精準撥出「${formatZhTime(h, m)}」：`
+                : "先五個一數，再一個一數！現在是幾時幾分？",
+              options: mode === "read_choice" ? buildDistractors(h, m, stageId) : null,
+              explanation: buildExplanation(h, m)
+            });
+          });
+        } else if (stageId === 4) {
+          // 7 questions: 46..59 minute trap zone!
+          const types = ["read_choice", "read_choice", "set_clock", "read_choice", "read_choice", "set_clock", "read_choice"];
+          types.forEach((mode) => {
+            const { h, m } = pickUniqueTime(() => ({
+              h: randInt(1, 12),
+              m: randInt(46, 59)
+            }));
+            questions.push({
+              stageId,
+              mode,
+              isTrap: true,
+              h, m,
+              prompt: mode === "set_clock"
+                ? `魔王挑戰！請小心撥出「${formatZhTime(h, m)}」：`
+                : "小心陷阱！短針很靠近下一個數字，現在究竟是幾時幾分？",
+              options: mode === "read_choice" ? buildDistractors(h, m, stageId) : null,
+              explanation: buildExplanation(h, m)
+            });
+          });
+        } else if (stageId === 5) {
+          // 6 questions: Elapsed time & forward/backward
+          const scenarios = [
+            // 1. +30 min
+            () => {
+              const h = randInt(1, 10);
+              const m = [0, 10, 15, 20, 25][randInt(0, 4)];
+              const ans = fromTotalMinutes(toTotalMinutes(h, m) + 30);
+              return {
+                stageId, mode: "elapsed_choice", h, m,
+                prompt: `小熊在 ${formatZhTime(h, m)} 開始烤餅乾，經過 30 分鐘後烤好，是幾時幾分？`,
+                options: buildDistractors(ans.hour, ans.minute, 3),
+                explanation: `從 ${formatZhTime(h, m)} 開始，分針再多走 6 大格（30 分鐘），就會到達 ${formatZhTime(ans.hour, ans.minute)}！`,
+                answerText: formatZhTime(ans.hour, ans.minute)
+              };
+            },
+            // 2. +1 hour
+            () => {
+              const h = randInt(1, 11);
+              const m = [0, 15, 20, 30, 40][randInt(0, 4)];
+              const ans = fromTotalMinutes(toTotalMinutes(h, m) + 60);
+              return {
+                stageId, mode: "elapsed_choice", h, m,
+                prompt: `現在是 ${formatZhTime(h, m)}，再過 1 小時就要下課了，下課是幾時幾分？`,
+                options: buildDistractors(ans.hour, ans.minute, 2),
+                explanation: `經過 1 小時，分針轉一圈回到原位，時針多走 1 大格，所以是 ${formatZhTime(ans.hour, ans.minute)}！`,
+                answerText: formatZhTime(ans.hour, ans.minute)
+              };
+            },
+            // 3. +2 hours
+            () => {
+              const h = randInt(1, 9);
+              const m = [0, 10, 30, 45][randInt(0, 3)];
+              const ans = fromTotalMinutes(toTotalMinutes(h, m) + 120);
+              return {
+                stageId, mode: "elapsed_choice", h, m,
+                prompt: `校外教學從 ${formatZhTime(h, m)} 出發，經過 2 小時到達動物園，到達時是幾時幾分？`,
+                options: buildDistractors(ans.hour, ans.minute, 2),
+                explanation: `時針往前數 2 大格（${h} → ${h + 1} → ${ans.hour}），分鐘不變，所以是 ${formatZhTime(ans.hour, ans.minute)}！`,
+                answerText: formatZhTime(ans.hour, ans.minute)
+              };
+            },
+            // 4. -1 hour (backward)
+            () => {
+              const h = randInt(2, 11);
+              const m = [15, 30, 45][randInt(0, 2)];
+              const ans = fromTotalMinutes(toTotalMinutes(h, m) - 60);
+              return {
+                stageId, mode: "elapsed_choice", h, m,
+                prompt: `現在鐘面是 ${formatZhTime(h, m)}，請問「1 小時前」是幾時幾分？`,
+                options: buildDistractors(ans.hour, ans.minute, 2),
+                explanation: `往前退 1 小時，時針往回走 1 大格，從 ${h} 回到 ${ans.hour}，所以是 ${formatZhTime(ans.hour, ans.minute)}！`,
+                answerText: formatZhTime(ans.hour, ans.minute)
+              };
+            },
+            // 5. Count hours between two o'clocks (avoid fencepost error!)
+            () => {
+              const startH = randInt(1, 7);
+              const diff = randInt(2, 4);
+              const endH = startH + diff;
+              const wrongOpts = shuffle([diff + 1, Math.max(1, diff - 1), diff + 2]);
+              const options = shuffle([
+                { isCorrect: true, main: `${diff} 小時`, sub: `${startH}:00 → ${endH}:00` },
+                ...wrongOpts.map(d => ({ isCorrect: false, main: `${d} 小時`, sub: "點數大格數" }))
+              ]);
+              return {
+                stageId, mode: "elapsed_choice", h: startH, m: 0,
+                prompt: `畫畫課從 ${startH} 時整開始，到 ${endH} 時整結束，一共經過了幾小時？`,
+                options,
+                explanation: `要數時針走了幾個大格喔！從 ${startH} 到 ${endH} 一共走了 ${diff} 大格（不是把頭尾一起數），所以是 ${diff} 小時！`,
+                answerText: `${diff} 小時`
+              };
+            },
+            // 6. Crossing 12 noon (12 -> 3)
+            () => {
+              const diff = randInt(2, 4);
+              const endH = diff;
+              const wrongOpts = shuffle([diff + 1, Math.max(1, diff - 1), diff + 2]);
+              const options = shuffle([
+                { isCorrect: true, main: `${diff} 小時`, sub: `12:00 → ${endH}:00` },
+                ...wrongOpts.map(d => ({ isCorrect: false, main: `${d} 小時`, sub: "點數大格數" }))
+              ]);
+              return {
+                stageId, mode: "elapsed_choice", h: 12, m: 0,
+                prompt: `中午 12 時開始午休與社團活動，到下午 ${endH} 時放學，一共經過了幾小時？`,
+                options,
+                explanation: `從 12 時往後數大格：12→1→2${diff >= 3 ? "→3" : ""}${diff >= 4 ? "→4" : ""}，一共走了 ${diff} 大格，就是 ${diff} 小時！`,
+                answerText: `${diff} 小時`
+              };
+            }
+          ];
+          scenarios.forEach(fn => questions.push(fn()));
+        } else if (stageId === 6) {
+          // 12 fun Pokémon & Chiikawa calculation / story questions modeled after Grade 2 exam sheets!
+          const stage6Questions = [
+            // Q1: Timetable 3 clocks - What is Chiikawa doing 1 hour later?
+            {
+              stageId: 6,
+              mode: "story_choice",
+              wideLayout: true,
+              storyClocks: [
+                { h: 7, m: 0, label: "🌱 拔草打工" },
+                { h: 8, m: 0, label: "🍜 吃郎拉麵" },
+                { h: 10, m: 0, label: "⚔️ 討伐怪物" }
+              ],
+              storyArrows: false,
+              prompt: "【吉伊卡哇的一天】吉伊卡哇上午 7 時開始拔草打工，1 小時後牠正在做什麼呢？",
+              options: shuffle([
+                { isCorrect: true, main: "🍜 吃郎拉麵", sub: "上午 8 時" },
+                { isCorrect: false, main: "⚔️ 討伐怪物", sub: "上午 10 時" },
+                { isCorrect: false, main: "🌱 拔草打工", sub: "上午 7 時" },
+                { isCorrect: false, main: "😴 睡午覺", sub: "中午 12 時" }
+              ]),
+              explanation: "上午 7 時過 1 小時是上午 8 時，看上面的行程表，8 時吉伊卡哇正在吃郎拉麵！",
+              answerText: "吃郎拉麵（上午 8 時）"
+            },
+            // Q2: Timetable 3 clocks - Hours elapsed between two activities
+            {
+              stageId: 6,
+              mode: "story_choice",
+              wideLayout: true,
+              storyClocks: [
+                { h: 7, m: 0, label: "🌱 拔草打工" },
+                { h: 8, m: 0, label: "🍜 吃郎拉麵" },
+                { h: 10, m: 0, label: "⚔️ 討伐怪物" }
+              ],
+              storyArrows: false,
+              prompt: "【吉伊卡哇的一天】吉伊卡哇從「拔草打工」到去「討伐怪物」，一共經過了幾小時？",
+              options: shuffle([
+                { isCorrect: true, main: "3 小時", sub: "7 時 → 10 時" },
+                { isCorrect: false, main: "4 小時", sub: "小心多算 1 小時" },
+                { isCorrect: false, main: "2 小時", sub: "再數數看大格" },
+                { isCorrect: false, main: "5 小時", sub: "再數數看大格" }
+              ]),
+              explanation: "從 7 時走到 10 時，時針走了 7→8→9→10，一共 3 大格，所以經過了 3 小時！",
+              answerText: "3 小時"
+            },
+            // Q3: Choose the right clock face for "4點多" (Pokémon)
+            {
+              stageId: 6,
+              mode: "clock_choice",
+              wideLayout: true,
+              isTrap: true,
+              prompt: "⚡ 皮卡丘在下午「4 點多」出門找小智特訓，請選出正確的鐘面打 ✓！",
+              clockOptions: shuffle([
+                { h: 4, m: 25, isCorrect: true, cap: "鐘面 A" },
+                { h: 3, m: 52, isCorrect: false, cap: "鐘面 B" },
+                { h: 5, m: 8, isCorrect: false, cap: "鐘面 C" }
+              ]),
+              explanation: "「4 點多」時針要走過 4、還沒到 5（4 時 25 分才是）；另一個很像 4 點的其實才 3 時 52 分喔！",
+              answerText: "4 時 25 分的鐘面"
+            },
+            // Q4: Choose the right clock face for "8點多" (Chiikawa - Usagi)
+            {
+              stageId: 6,
+              mode: "clock_choice",
+              wideLayout: true,
+              isTrap: true,
+              prompt: "🐰 烏薩奇大喊「呀哈！」在下午「8 點多」衝去買大布丁，哪一個鐘面是 8 點多？",
+              clockOptions: shuffle([
+                { h: 8, m: 18, isCorrect: true, cap: "鐘面 A" },
+                { h: 7, m: 55, isCorrect: false, cap: "鐘面 B" },
+                { h: 9, m: 5, isCorrect: false, cap: "鐘面 C" }
+              ]),
+              explanation: "8 時 18 分的短針在 8 和 9 之間，才是「8 點多」；7 時 55 分還沒到 8 點喔！",
+              answerText: "8 時 18 分的鐘面"
+            },
+            // Q5: Departure clock -> Travel 2 hours -> Pick arrival clock face! (Pokémon)
+            {
+              stageId: 6,
+              mode: "clock_choice",
+              wideLayout: true,
+              storyClocks: [
+                { h: 5, m: 0, label: "🚄 臺北出發（5 時）" }
+              ],
+              storyArrows: true,
+              prompt: "⚡ 皮卡丘從臺北搭高鐵到臺中找卡比獸要 2 小時。下午 5 時出發，到達臺中會是哪一個鐘面？",
+              clockOptions: shuffle([
+                { h: 7, m: 0, isCorrect: true, cap: "到達鐘面" },
+                { h: 8, m: 0, isCorrect: false, cap: "到達鐘面" },
+                { h: 6, m: 0, isCorrect: false, cap: "到達鐘面" }
+              ]),
+              explanation: "下午 5 時往後數 2 小時：5 → 6 → 7，到達臺中是下午 7 時整（短針指著 7、長針指著 12）！",
+              answerText: "下午 7 時的鐘面"
+            },
+            // Q6: Departure clock -> Travel 3 hours -> Pick arrival clock face! (Hachiware)
+            {
+              stageId: 6,
+              mode: "clock_choice",
+              wideLayout: true,
+              storyClocks: [
+                { h: 9, m: 0, label: "🎒 小八貓出發（9 時）" }
+              ],
+              storyArrows: true,
+              prompt: "🐱 小八貓上午 9 時出發去考除草證，走了 3 小時終於抵達考場！到達時是哪一個鐘面？",
+              clockOptions: shuffle([
+                { h: 12, m: 0, isCorrect: true, cap: "到達鐘面" },
+                { h: 11, m: 0, isCorrect: false, cap: "到達鐘面" },
+                { h: 1, m: 0, isCorrect: false, cap: "到達鐘面" }
+              ]),
+              explanation: "上午 9 時往後數 3 小時：9 → 10 → 11 → 12，到達時剛好是中午 12 時整（兩根針都指著 12）！",
+              answerText: "中午 12 時的鐘面"
+            },
+            // Q7: 3-clock sequence - Calculate hours elapsed (Snorlax)
+            {
+              stageId: 6,
+              mode: "story_choice",
+              wideLayout: true,
+              storyClocks: [
+                { h: 1, m: 0, label: "😴 開始睡午覺" },
+                { h: 5, m: 0, label: "🥱 睡醒伸懶腰" },
+                { h: 5, m: 25, label: "🍎 吃完樹果" }
+              ],
+              storyArrows: true,
+              prompt: "💤 卡比獸從下午 1 時開始睡午覺，睡到下午 5 時才醒來，牠一共睡了幾小時？",
+              options: shuffle([
+                { isCorrect: true, main: "4 小時", sub: "1 時 → 5 時" },
+                { isCorrect: false, main: "5 小時", sub: "小心別把頭尾都數進去" },
+                { isCorrect: false, main: "3 小時", sub: "再數數看大格" },
+                { isCorrect: false, main: "6 小時", sub: "再數數看大格" }
+              ]),
+              explanation: "從下午 1 時到下午 5 時，時針走了 1→2→3→4→5，一共 4 大格，所以睡了 4 小時！",
+              answerText: "4 小時"
+            },
+            // Q8: 3-clock sequence - Calculate minute hand small ticks & minutes! (Snorlax)
+            {
+              stageId: 6,
+              mode: "story_choice",
+              wideLayout: true,
+              storyClocks: [
+                { h: 1, m: 0, label: "😴 開始睡午覺" },
+                { h: 5, m: 0, label: "🥱 睡醒伸懶腰" },
+                { h: 5, m: 25, label: "🍎 吃完樹果" }
+              ],
+              storyArrows: true,
+              prompt: "🍎 接續上一題！卡比獸從「睡醒（5 時）」到「吃完樹果」，分針走了幾小格？也就是經過了幾分鐘？",
+              options: shuffle([
+                { isCorrect: true, main: "25 小格（25 分鐘）", sub: "長針從 12 走到 5" },
+                { isCorrect: false, main: "5 小格（5 分鐘）", sub: "那是 5 大格不是 5 小格喔" },
+                { isCorrect: false, main: "20 小格（20 分鐘）", sub: "五個一數再數一次" },
+                { isCorrect: false, main: "30 小格（30 分鐘）", sub: "五個一數再數一次" }
+              ]),
+              explanation: "分針從 12 走到 5，走了 5 大格，五個一數：5、10、15、20、25，一共走了 25 小格，經過 25 分鐘！",
+              answerText: "25 小格（25 分鐘）"
+            },
+            // Q9: 3-clock sequence - Non-multiple of 5 minute ticks! (Chiikawa & Hachiware)
+            {
+              stageId: 6,
+              mode: "story_choice",
+              wideLayout: true,
+              storyClocks: [
+                { h: 2, m: 0, label: "🥣 準備鬆餅粉" },
+                { h: 3, m: 0, label: "🥞 開始烤鬆餅" },
+                { h: 3, m: 18, label: "😋 烤好開動" }
+              ],
+              storyArrows: true,
+              prompt: "🥞 吉伊卡哇和小八貓從 3 時開始烤鬆餅，到烤好開動時（看最右邊鐘面），分針走了幾小格？經過了幾分鐘？",
+              options: shuffle([
+                { isCorrect: true, main: "18 小格（18 分鐘）", sub: "先數到 15 再加 3 小格" },
+                { isCorrect: false, main: "15 小格（15 分鐘）", sub: "長針有超過 3 喔" },
+                { isCorrect: false, main: "20 小格（20 分鐘）", sub: "還沒走到 4 喔" },
+                { isCorrect: false, main: "3 小格（3 分鐘）", sub: "要五個一數喔" }
+              ]),
+              explanation: "分針從 12 走到 3 是 15 小格，再多走 3 小格（16、17、18），所以一共走了 18 小格，經過 18 分鐘！",
+              answerText: "18 小格（18 分鐘）"
+            },
+            // Q10: Adding minutes calculation (Squirtle)
+            {
+              stageId: 6,
+              mode: "elapsed_choice",
+              h: 2, m: 10,
+              prompt: "💧 傑尼龜消防隊在下午 2 時 10 分開始噴水訓練，訓練了 35 分鐘後休息，休息時是幾時幾分？",
+              options: shuffle([
+                { isCorrect: true, main: "2 時 45 分", sub: "02:45" },
+                { isCorrect: false, main: "2 時 35 分", sub: "02:35" },
+                { isCorrect: false, main: "3 時 45 分", sub: "03:45" },
+                { isCorrect: false, main: "2 時 40 分", sub: "02:40" }
+              ]),
+              explanation: "本來已經是 10 分，再加上 35 分鐘（10 + 35 = 45），所以休息時間是下午 2 時 45 分！",
+              answerText: "2 時 45 分"
+            },
+            // Q11: Crossing 12 noon calculation (Eevee)
+            {
+              stageId: 6,
+              mode: "elapsed_choice",
+              h: 11, m: 0,
+              prompt: "🎀 伊布從上午 11 時開始佈置點心派對，忙了 3 小時才完成，完成時是下午幾時？",
+              options: shuffle([
+                { isCorrect: true, main: "下午 2 時", sub: "11 → 12 → 1 → 2" },
+                { isCorrect: false, main: "下午 3 時", sub: "小心多數 1 小時" },
+                { isCorrect: false, main: "下午 1 時", sub: "只數了 2 小時喔" },
+                { isCorrect: false, main: "下午 4 時", sub: "再看鐘面數一次" }
+              ]),
+              explanation: "從上午 11 時往後數 3 大格：11→12（1小時）→1（2小時）→2（3小時），所以是下午 2 時！",
+              answerText: "下午 2 時"
+            },
+            // Q12: Calculate backward + interactive dial! (Charmander)
+            {
+              stageId: 6,
+              mode: "set_clock_calc",
+              h: 6, m: 30,
+              prompt: "🔥 終極壓軸！小火龍晚上 7 時 30 分要吃大餐，牠提前「1 小時」就要先去生火。請算出時間，並直接撥出小火龍去生火的時刻！",
+              explanation: "7 時 30 分往前推 1 小時，時針退 1 大格變成 6，分針停在 30 分，所以是 6 時 30 分！",
+              answerText: "6 時 30 分"
+            }
+          ];
+          stage6Questions.forEach(q => questions.push(q));
+        }
+        return questions;
+      }
+
+      /* ========================
+         App State & Persistence
+         ======================== */
+      const STORAGE_KEY = "clock_explorer_g2_v1";
+      let savedProgress = { clearedStages: [], bestScore: 0 };
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.clearedStages)) {
+            savedProgress = parsed;
+          }
+        }
+      } catch (_) {}
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProgress));
+        } catch (_) {}
+      }
+
+      const state = {
+        view: "home", // home | game | sandbox | result
+        modeLabel: "",
+        stageFilter: null, // null = full 30-question run, or 1..5
+        questions: [],
+        index: 0,
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        firstTryCorrect: 0,
+        currentHadWrong: false,
+        solvedCurrent: false,
+        mistakes: [],
+        xray: false,
+        sbHideDigital: false,
+        sbXray: true
+      };
+
+      /* ========================
+         DOM References
+         ======================== */
+      const viewHome = document.getElementById("view-home");
+      const viewGame = document.getElementById("view-game");
+      const viewSandbox = document.getElementById("view-sandbox");
+      const viewResult = document.getElementById("view-result");
+
+      const btnHome = document.getElementById("btn-home");
+      const btnBgm = document.getElementById("btn-bgm");
+      const btnSound = document.getElementById("btn-sound");
+      const btnGuide = document.getElementById("btn-guide");
+      const guideDialog = document.getElementById("guide-dialog");
+
+      const stageGrid = document.getElementById("stage-grid");
+      const homeRecord = document.getElementById("home-record");
+
+      const hudStage = document.getElementById("hud-stage");
+      const hudProgressText = document.getElementById("hud-progress-text");
+      const hudScore = document.getElementById("hud-score");
+      const hudCombo = document.getElementById("hud-combo");
+      const hudProgressFill = document.getElementById("hud-progress-fill");
+
+      const gameCard = document.getElementById("game-card");
+      const mainClockPanel = document.getElementById("main-clock-panel");
+      const btnXray = document.getElementById("btn-xray");
+      const btnXrayInline = document.getElementById("btn-xray-inline");
+      const clockDragHint = document.getElementById("clock-drag-hint");
+      const qTypeBadge = document.getElementById("q-type-badge");
+      const qStoryStrip = document.getElementById("q-story-strip");
+      const qPrompt = document.getElementById("q-prompt");
+      const qTargetBox = document.getElementById("q-target-box");
+      const qTargetDig = document.getElementById("q-target-dig");
+      const qTargetZh = document.getElementById("q-target-zh");
+      const qOptions = document.getElementById("q-options");
+      const qClockChoices = document.getElementById("q-clock-choices");
+      let activeAuxClocks = [];
+      const qDialPanel = document.getElementById("q-dial-panel");
+      const btnSubmitDial = document.getElementById("btn-submit-dial");
+      const feedbackBox = document.getElementById("feedback-box");
+      const btnNext = document.getElementById("btn-next");
+
+      const sbDigital = document.getElementById("sb-digital");
+      const sbZh = document.getElementById("sb-zh");
+      const btnSbXray = document.getElementById("btn-sb-xray");
+      const btnSbHide = document.getElementById("btn-sb-hide");
+      const btnSbRandom = document.getElementById("btn-sb-random");
+
+      const resTrophy = document.getElementById("res-trophy");
+      const resTitle = document.getElementById("res-title");
+      const resSubtitle = document.getElementById("res-subtitle");
+      const resScore = document.getElementById("res-score");
+      const resAccuracy = document.getElementById("res-accuracy");
+      const resCombo = document.getElementById("res-combo");
+      const resTotal = document.getElementById("res-total");
+      const resMistakesWrap = document.getElementById("res-mistakes-wrap");
+      const resMistakesList = document.getElementById("res-mistakes-list");
+      const btnRetryMistakes = document.getElementById("btn-retry-mistakes");
+      const btnPlayAgain = document.getElementById("btn-play-again");
+      const btnResultHome = document.getElementById("btn-result-home");
+
+      /* ========================
+         Instantiate Clock Widgets
+         ======================== */
+      const heroClock = createClockWidget(document.getElementById("hero-clock-svg"), { interactive: false });
+      heroClock.setTime(7, 55);
+      heroClock.setXray(true);
+
+      const gameClock = createClockWidget(document.getElementById("game-clock-svg"), {
+        interactive: false
+      });
+
+      const sandboxClock = createClockWidget(document.getElementById("sandbox-clock-svg"), {
+        interactive: true,
+        onChange: updateSandboxReadout
+      });
+      sandboxClock.setTime(7, 55);
+      sandboxClock.setXray(true);
+
+      function updateSandboxReadout() {
+        const { hour, minute } = fromTotalMinutes(sandboxClock.getTotalMinutes());
+        if (state.sbHideDigital) {
+          sbDigital.textContent = "??:??";
+          sbZh.textContent = "猜猜看現在幾時幾分？";
+        } else {
+          sbDigital.textContent = formatDigital(hour, minute);
+          sbZh.textContent = formatZhTime(hour, minute);
+        }
+      }
+
+      /* ========================
+         Navigation & Home Render
+         ======================== */
+      function showView(name) {
+        state.view = name;
+        viewHome.classList.toggle("hidden", name !== "home");
+        viewGame.classList.toggle("hidden", name !== "game");
+        viewSandbox.classList.toggle("hidden", name !== "sandbox");
+        viewResult.classList.toggle("hidden", name !== "result");
+        btnHome.classList.toggle("hidden", name === "home");
+        if (name !== "game") stopBgm();
+        if (name === "home") renderHomeStages();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderHomeStages() {
+        stageGrid.innerHTML = "";
+        const clearedCount = savedProgress.clearedStages.length;
+        homeRecord.textContent = savedProgress.bestScore > 0
+          ? `最高分 ${savedProgress.bestScore} 分・已獲得 ${clearedCount}/${STAGES.length} 徽章`
+          : "尚未開始闖關";
+
+        STAGES.forEach((st) => {
+          const isCleared = savedProgress.clearedStages.includes(st.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "stage-card";
+
+          const head = document.createElement("div");
+          head.className = "stage-head";
+          const badge = document.createElement("span");
+          badge.className = "stage-badge";
+          badge.textContent = st.badge;
+          const tag = document.createElement("span");
+          tag.className = "stage-tag" + (isCleared ? " cleared" : "");
+          tag.textContent = isCleared ? "✅ 已過關" : `${st.count} 題`;
+          head.append(badge, tag);
+
+          const name = document.createElement("h3");
+          name.className = "stage-name";
+          name.textContent = st.name;
+
+          const desc = document.createElement("p");
+          desc.className = "stage-desc";
+          desc.textContent = st.desc;
+
+          btn.append(head, name, desc);
+          btn.addEventListener("click", () => startGame(st.id));
+          stageGrid.appendChild(btn);
+        });
+      }
+
+      /* ========================
+         Game Flow
+         ======================== */
+      function startGame(stageFilter = null, customQuestions = null) {
+        ensureAudio();
+        state.stageFilter = stageFilter;
+        state.questions = customQuestions
+          ? customQuestions.map(q => ({ ...q }))
+          : stageFilter === null
+            ? STAGES.flatMap(s => generateStageQuestions(s.id))
+            : generateStageQuestions(stageFilter);
+        state.index = 0;
+        state.score = 0;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.firstTryCorrect = 0;
+        state.mistakes = [];
+        state.modeLabel = customQuestions
+          ? "錯題複習挑戰"
+          : stageFilter === null
+            ? "42 題完整大冒險"
+            : STAGES.find(s => s.id === stageFilter).name;
+
+        showView("game");
+        renderQuestion();
+        const firstQ = state.questions[0];
+        const useTense = firstQ && (firstQ.stageId === 4 || firstQ.stageId === 6);
+        startBgm(useTense ? "tense" : "normal");
+      }
+
+      function setXray(flag) {
+        state.xray = flag;
+        gameClock.setXray(flag);
+        activeAuxClocks.forEach(c => c.setXray(flag));
+        const label = flag ? "🔍 透視輔助鏡：開" : "🔍 透視輔助鏡：關";
+        btnXray.setAttribute("aria-pressed", String(flag));
+        btnXray.textContent = label;
+        btnXrayInline.setAttribute("aria-pressed", String(flag));
+        btnXrayInline.textContent = label;
+      }
+
+      function renderQuestion() {
+        const q = state.questions[state.index];
+        const stageObj = STAGES.find(s => s.id === q.stageId);
+        const wantMode = (q.stageId === 4 || q.stageId === 6) ? "tense" : "normal";
+        if (bgmEnabled && state.view === "game" && bgmMode !== wantMode) {
+          startBgm(wantMode);
+        }
+        state.currentHadWrong = false;
+        state.solvedCurrent = false;
+
+        // HUD
+        hudStage.textContent = `${stageObj.badge} ${stageObj.name}`;
+        hudProgressText.textContent = `第 ${state.index + 1} / ${state.questions.length} 題`;
+        hudScore.textContent = `⭐ ${state.score} 分`;
+        hudCombo.textContent = `🔥 連擊 ${state.combo}`;
+        hudProgressFill.style.width = `${(state.index / state.questions.length) * 100}%`;
+
+        // Reset helper, aux clocks & feedback
+        activeAuxClocks = [];
+        setXray(false);
+        feedbackBox.className = "feedback-box hidden";
+        feedbackBox.textContent = "";
+        btnNext.classList.add("hidden");
+        qPrompt.textContent = q.prompt;
+        qStoryStrip.innerHTML = "";
+        qStoryStrip.classList.add("hidden");
+        qClockChoices.innerHTML = "";
+        qClockChoices.classList.add("hidden");
+
+        const isWide = Boolean(q.wideLayout);
+        gameCard.classList.toggle("wide-story", isWide);
+        mainClockPanel.classList.toggle("hidden", isWide);
+        btnXrayInline.classList.toggle("hidden", !isWide);
+
+        // Render optional multi-clock storyboard / timetable
+        if (q.storyClocks && q.storyClocks.length > 0) {
+          qStoryStrip.classList.remove("hidden");
+          q.storyClocks.forEach((sc, idx) => {
+            const item = document.createElement("div");
+            item.className = "story-clock-item";
+            const svg = svgEl("svg", { viewBox: "0 0 300 300" });
+            const lbl = document.createElement("div");
+            lbl.className = "story-clock-label";
+            lbl.textContent = sc.label;
+            item.append(svg, lbl);
+            qStoryStrip.appendChild(item);
+
+            const mini = createClockWidget(svg, { interactive: false });
+            mini.setTime(sc.h, sc.m);
+            activeAuxClocks.push(mini);
+
+            if (q.storyArrows && idx < q.storyClocks.length - 1) {
+              const arr = document.createElement("span");
+              arr.className = "story-arrow";
+              arr.textContent = "➡️";
+              qStoryStrip.appendChild(arr);
+            }
+          });
+          if (q.storyArrows && q.storyClocks.length === 1) {
+            const arr = document.createElement("span");
+            arr.className = "story-arrow";
+            arr.textContent = "➡️ ❓";
+            qStoryStrip.appendChild(arr);
+          }
+        }
+
+        if (q.mode === "set_clock" || q.mode === "set_clock_calc") {
+          qTypeBadge.className = q.isTrap ? "q-type-badge trap" : "q-type-badge set";
+          qTypeBadge.textContent = q.mode === "set_clock_calc"
+            ? "🔥 計算＋動手撥鐘"
+            : q.isTrap ? "👹 魔王撥鐘實作題" : "🖐️ 動手撥時鐘";
+          if (q.mode === "set_clock") {
+            qTargetBox.classList.remove("hidden");
+            qTargetDig.textContent = formatDigital(q.h, q.m);
+            qTargetZh.textContent = formatZhTime(q.h, q.m);
+          } else {
+            qTargetBox.classList.add("hidden");
+          }
+          qOptions.classList.add("hidden");
+          qDialPanel.classList.remove("hidden");
+          clockDragHint.classList.remove("hidden");
+          btnSubmitDial.disabled = false;
+
+          const startH = q.mode === "set_clock_calc" ? 7 : (q.h === 12 ? 3 : 12);
+          const startM = q.mode === "set_clock_calc" ? 30 : 0;
+          gameClock.setTime(startH, startM);
+          gameClock.setInteractive(true);
+        } else if (q.mode === "clock_choice") {
+          qTargetBox.classList.add("hidden");
+          qDialPanel.classList.add("hidden");
+          clockDragHint.classList.add("hidden");
+          qOptions.classList.add("hidden");
+          qClockChoices.classList.remove("hidden");
+
+          qTypeBadge.className = q.isTrap ? "q-type-badge trap" : "q-type-badge elapsed";
+          qTypeBadge.textContent = "☑️ 選出正確的鐘面打 ✓";
+
+          q.clockOptions.forEach((opt, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "clock-choice-btn";
+
+            const svg = svgEl("svg", { viewBox: "0 0 300 300" });
+            const cap = document.createElement("span");
+            cap.className = "clock-choice-cap";
+            cap.textContent = `（  ） 選項 ${idx + 1}`;
+
+            btn.append(svg, cap);
+            qClockChoices.appendChild(btn);
+
+            const mini = createClockWidget(svg, { interactive: false });
+            mini.setTime(opt.h, opt.m);
+            activeAuxClocks.push(mini);
+
+            btn.addEventListener("click", () => handleClockChoiceAnswer(btn, cap, opt, q));
+          });
+        } else {
+          qTargetBox.classList.add("hidden");
+          qDialPanel.classList.add("hidden");
+          clockDragHint.classList.add("hidden");
+          qOptions.classList.remove("hidden");
+
+          if (q.mode === "story_choice") {
+            qTypeBadge.className = "q-type-badge elapsed";
+            qTypeBadge.textContent = "⚡ 故事看圖計算題";
+          } else if (q.mode === "elapsed_choice") {
+            qTypeBadge.className = "q-type-badge elapsed";
+            qTypeBadge.textContent = "🕵️ 時間推算題";
+          } else if (q.isTrap) {
+            qTypeBadge.className = "q-type-badge trap";
+            qTypeBadge.textContent = "👹 45–59 分魔王陷阱題";
+          } else {
+            qTypeBadge.className = "q-type-badge";
+            qTypeBadge.textContent = "👀 看鐘選答";
+          }
+
+          if (!isWide) {
+            gameClock.setTime(q.h, q.m);
+            gameClock.setInteractive(false);
+          }
+
+          qOptions.innerHTML = "";
+          q.options.forEach((opt) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-btn";
+
+            const main = document.createElement("span");
+            main.className = "opt-main";
+            main.textContent = opt.main;
+
+            const sub = document.createElement("span");
+            sub.className = "opt-sub";
+            sub.textContent = opt.sub;
+
+            btn.append(main, sub);
+            btn.addEventListener("click", () => handleOptionAnswer(btn, opt, q));
+            qOptions.appendChild(btn);
+          });
+        }
+      }
+
+      function recordMistake(q) {
+        if (!state.currentHadWrong) {
+          state.currentHadWrong = true;
+          state.combo = 0;
+          hudCombo.textContent = "🔥 連擊 0";
+          state.mistakes.push(q);
+        }
+      }
+
+      function markSolved(q, msg) {
+        state.solvedCurrent = true;
+        playSuccessSound();
+        if (!state.currentHadWrong) {
+          state.firstTryCorrect += 1;
+          state.combo += 1;
+          if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+          const bonus = Math.min(state.combo * 2, 10);
+          state.score += 10 + bonus;
+        } else {
+          state.score += 5; // Encouragement points for fixing mistake
+        }
+        hudScore.textContent = `⭐ ${state.score} 分`;
+        hudCombo.textContent = `🔥 連擊 ${state.combo}`;
+        hudProgressFill.style.width = `${((state.index + 1) / state.questions.length) * 100}%`;
+
+        feedbackBox.className = "feedback-box ok pop-anim";
+        feedbackBox.textContent = msg;
+        btnNext.textContent = state.index === state.questions.length - 1 ? "看成績結算 🏆" : "下一題 ➡️";
+        btnNext.classList.remove("hidden");
+        gameClock.setInteractive(false);
+        btnSubmitDial.disabled = true;
+      }
+
+      function handleOptionAnswer(btn, opt, q) {
+        if (state.solvedCurrent) return;
+        ensureAudio();
+
+        if (opt.isCorrect) {
+          btn.classList.add("correct");
+          qOptions.querySelectorAll("button").forEach(b => { b.disabled = true; });
+          const praise = state.currentHadWrong
+            ? `🎉 修正成功！${q.explanation}`
+            : `🎉 答對了！${q.explanation}`;
+          markSolved(q, praise);
+        } else {
+          btn.classList.add("wrong");
+          btn.disabled = true;
+          playWrongSound();
+          recordMistake(q);
+          // Auto-enable X-ray helper lens on error!
+          setXray(true);
+          feedbackBox.className = "feedback-box err pop-anim";
+          feedbackBox.textContent = `💡 再看一次喔！已自動幫你打開「透視輔助鏡」：${(q.mode === "elapsed_choice" || q.mode === "story_choice") ? "看著鐘面大格慢慢數，再選一次！" : "看看紅色短針落在哪個紅色扇形裡，再數外圈藍色分鐘數字！"}`;
+        }
+      }
+
+      function handleClockChoiceAnswer(btn, cap, opt, q) {
+        if (state.solvedCurrent) return;
+        ensureAudio();
+
+        if (opt.isCorrect) {
+          btn.classList.add("correct");
+          cap.textContent = `（ ✓ ） ${formatZhTime(opt.h, opt.m)}`;
+          qClockChoices.querySelectorAll("button").forEach(b => { b.disabled = true; });
+          const praise = state.currentHadWrong
+            ? `🎉 修正成功！${q.explanation}`
+            : `🎉 答對了！${q.explanation}`;
+          markSolved(q, praise);
+        } else {
+          btn.classList.add("wrong");
+          cap.textContent = `（ ✕ ） 這是 ${formatZhTime(opt.h, opt.m)}`;
+          btn.disabled = true;
+          playWrongSound();
+          recordMistake(q);
+          setXray(true);
+          feedbackBox.className = "feedback-box err pop-anim";
+          feedbackBox.textContent = "💡 這個鐘面不太對喔！已幫你打開「透視輔助鏡」，看看紅色扇形落在哪裡，再挑另一個鐘面吧！";
+        }
+      }
+
+      function handleDialSubmit() {
+        if (state.solvedCurrent) return;
+        const q = state.questions[state.index];
+        const current = fromTotalMinutes(gameClock.getTotalMinutes());
+
+        if (current.hour === q.h && current.minute === q.m) {
+          markSolved(q, `🎯 撥得超準！這就是 ${formatZhTime(q.h, q.m)}！${q.explanation}`);
+        } else {
+          playWrongSound();
+          recordMistake(q);
+          setXray(true);
+          feedbackBox.className = "feedback-box err pop-anim";
+          feedbackBox.textContent = `💡 你現在撥的是「${formatZhTime(current.hour, current.minute)}」，目標是「${formatZhTime(q.h, q.m)}」喔！已打開透視輔助鏡，再微調看看！`;
+        }
+      }
+
+      function finishGame() {
+        playFanfare();
+        const total = state.questions.length;
+        const acc = total > 0 ? Math.round((state.firstTryCorrect / total) * 100) : 0;
+
+        // Save stage badges & best score
+        if (acc >= 60) {
+          if (state.stageFilter === null) {
+            STAGES.forEach(s => {
+              if (!savedProgress.clearedStages.includes(s.id)) {
+                savedProgress.clearedStages.push(s.id);
+              }
+            });
+          } else if (state.stageFilter >= 1 && state.stageFilter <= STAGES.length) {
+            if (!savedProgress.clearedStages.includes(state.stageFilter)) {
+              savedProgress.clearedStages.push(state.stageFilter);
+            }
+          }
+        }
+        if (state.score > savedProgress.bestScore) {
+          savedProgress.bestScore = state.score;
+        }
+        saveProgress();
+
+        resTrophy.textContent = acc >= 90 ? "🏆" : acc >= 70 ? "🌟" : "👏";
+        resTitle.textContent = acc >= 90 ? "太厲害了！你是時間大師！" : acc >= 70 ? "表現很棒！繼續加油！" : "完成挑戰！多練習會更熟練喔！";
+        resSubtitle.textContent = `${state.modeLabel}・共完成 ${total} 題`;
+        resScore.textContent = String(state.score);
+        resAccuracy.textContent = `${acc}%`;
+        resCombo.textContent = String(state.maxCombo);
+        resTotal.textContent = String(total);
+
+        if (state.mistakes.length > 0) {
+          resMistakesWrap.classList.remove("hidden");
+          btnRetryMistakes.classList.remove("hidden");
+          resMistakesList.innerHTML = "";
+          state.mistakes.forEach((mQ, i) => {
+            const item = document.createElement("div");
+            item.className = "mistake-item";
+            const left = document.createElement("span");
+            left.textContent = `${i + 1}. ${mQ.prompt}`;
+            const right = document.createElement("strong");
+            right.style.color = "#BE123C";
+            right.textContent = `正解：${mQ.answerText || formatZhTime(mQ.h, mQ.m)}`;
+            item.append(left, right);
+            resMistakesList.appendChild(item);
+          });
+        } else {
+          resMistakesWrap.classList.add("hidden");
+          btnRetryMistakes.classList.add("hidden");
+        }
+
+        showView("result");
+      }
+
+      /* ========================
+         Event Listeners
+         ======================== */
+      document.getElementById("btn-start-full").addEventListener("click", () => {
+        playClickSound();
+        startGame(null);
+      });
+      document.getElementById("btn-start-story").addEventListener("click", () => {
+        playClickSound();
+        startGame(6);
+      });
+      document.getElementById("btn-open-sandbox").addEventListener("click", () => {
+        playClickSound();
+        showView("sandbox");
+        updateSandboxReadout();
+      });
+
+      btnHome.addEventListener("click", () => {
+        playClickSound();
+        showView("home");
+      });
+
+      btnBgm.addEventListener("click", () => {
+        bgmEnabled = !bgmEnabled;
+        btnBgm.setAttribute("aria-pressed", String(bgmEnabled));
+        btnBgm.textContent = bgmEnabled ? "🎵 配樂開" : "🎵 配樂關";
+        if (bgmEnabled) {
+          playClickSound();
+          if (state.view === "game") startBgm(bgmMode);
+        } else {
+          stopBgm();
+        }
+      });
+
+      btnSound.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        btnSound.setAttribute("aria-pressed", String(soundEnabled));
+        btnSound.textContent = soundEnabled ? "🔊 音效開" : "🔇 靜音";
+        if (soundEnabled) playClickSound();
+      });
+
+      btnGuide.addEventListener("click", () => {
+        if (typeof guideDialog.showModal === "function") {
+          guideDialog.showModal();
+        } else {
+          guideDialog.setAttribute("open", "");
+        }
+      });
+
+      const closeGuide = () => {
+        if (typeof guideDialog.close === "function") {
+          guideDialog.close();
+        } else {
+          guideDialog.removeAttribute("open");
+        }
+      };
+      document.getElementById("btn-close-guide").addEventListener("click", closeGuide);
+      document.getElementById("btn-close-guide-x").addEventListener("click", closeGuide);
+
+      btnXray.addEventListener("click", () => setXray(!state.xray));
+      btnXrayInline.addEventListener("click", () => setXray(!state.xray));
+
+      // Dial +/- buttons in game
+      qDialPanel.querySelectorAll("[data-delta]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.solvedCurrent) return;
+          ensureAudio();
+          const delta = Number(btn.getAttribute("data-delta"));
+          gameClock.setTotalMinutes(gameClock.getTotalMinutes() + delta);
+          playTickSound();
+        });
+      });
+
+      btnSubmitDial.addEventListener("click", handleDialSubmit);
+
+      btnNext.addEventListener("click", () => {
+        if (state.index < state.questions.length - 1) {
+          state.index += 1;
+          renderQuestion();
+        } else {
+          finishGame();
+        }
+      });
+
+      // Sandbox controls
+      document.querySelectorAll("[data-sb-delta]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          ensureAudio();
+          const delta = Number(btn.getAttribute("data-sb-delta"));
+          sandboxClock.setTotalMinutes(sandboxClock.getTotalMinutes() + delta);
+          playTickSound();
+          updateSandboxReadout();
+        });
+      });
+
+      btnSbXray.addEventListener("click", () => {
+        state.sbXray = !state.sbXray;
+        sandboxClock.setXray(state.sbXray);
+        btnSbXray.setAttribute("aria-pressed", String(state.sbXray));
+        btnSbXray.textContent = state.sbXray ? "🔍 透視輔助鏡：開" : "🔍 透視輔助鏡：關";
+      });
+
+      btnSbHide.addEventListener("click", () => {
+        state.sbHideDigital = !state.sbHideDigital;
+        btnSbHide.setAttribute("aria-pressed", String(state.sbHideDigital));
+        btnSbHide.textContent = state.sbHideDigital ? "👀 顯示數字答案" : "🙈 隱藏數字（家長考考我）";
+        updateSandboxReadout();
+      });
+
+      btnSbRandom.addEventListener("click", () => {
+        ensureAudio();
+        sandboxClock.setTime(randInt(1, 12), randInt(0, 59));
+        playTickSound();
+        updateSandboxReadout();
+      });
+
+      // Result buttons
+      btnRetryMistakes.addEventListener("click", () => {
+        if (state.mistakes.length > 0) {
+          startGame(state.stageFilter, state.mistakes);
+        }
+      });
+      btnPlayAgain.addEventListener("click", () => startGame(state.stageFilter));
+      btnResultHome.addEventListener("click", () => showView("home"));
+
+      // Portal return support when previewed inside Hub iframe
+      const btnPortal = document.getElementById("btn-portal");
+      if (btnPortal) {
+        btnPortal.addEventListener("click", (e) => {
+          if (window.parent && window.parent !== window) {
+            e.preventDefault();
+            window.parent.postMessage({ type: "RETURN_HUB" }, "*");
+          }
+        });
+      }
+
+      // Init
+      renderHomeStages();
+    })();
+  </script>
+</body>
+</html>
